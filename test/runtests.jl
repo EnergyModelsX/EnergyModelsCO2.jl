@@ -21,8 +21,8 @@ include("utils.jl")
         include("test_co2_storage.jl")
     end
 
-    @testset "CO2 | Capture retrofit" begin
-        include("test_ccs_retrofit.jl")
+    @testset "CO2 | Retrofit" begin
+        include("test_retrofit.jl")
     end
 
     @testset "CO2 | examples" begin
