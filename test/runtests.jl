@@ -1,5 +1,6 @@
 using EnergyModelsCO2
 using EnergyModelsBase
+using EnergyModelsInvestments
 using HiGHS
 using JuMP
 using Test
@@ -7,8 +8,9 @@ using TimeStruct
 
 const EMB = EnergyModelsBase
 const EMC = EnergyModelsCO2
+const EMI = EnergyModelsInvestments
 
-TEST_ATOL = 1e-6
+include("utils.jl")
 
 @testset "CO2" begin
     @testset "CO2 | Storage" begin
