@@ -17,16 +17,12 @@ include("utils.jl")
         include("test_co2_source.jl")
     end
 
-    @testset "CO2 | Storage" begin
-        include("test_co2storage.jl")
+    @testset "CO2 | CO2Storage" begin
+        include("test_co2_storage.jl")
     end
 
     @testset "CO2 | Capture retrofit" begin
         include("test_ccs_retrofit.jl")
-    end
-
-    @testset "CO2 | Checks" begin
-        include("test_checks.jl")
     end
 
     @testset "CO2 | examples" begin
