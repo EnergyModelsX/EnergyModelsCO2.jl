@@ -13,6 +13,10 @@ const EMI = EnergyModelsInvestments
 include("utils.jl")
 
 @testset "CO2" begin
+    @testset "CO2 | CO2Source" begin
+        include("test_co2_source.jl")
+    end
+
     @testset "CO2 | Storage" begin
         include("test_co2storage.jl")
     end
