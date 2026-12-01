@@ -4,7 +4,7 @@
 
 ### Enhancement
 
-* Added `check_node` methods for `CO2Storage` and `NetworkNodeWithRetrofit`.
+* Added `check_node` methods for `CO2Storage`, `NetworkNodeWithRetrofit`, and `CCSRetroFit`.
 
 ### Bugfix
 
