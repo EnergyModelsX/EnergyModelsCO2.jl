@@ -9,7 +9,7 @@
         data::CaptureData
     )
 
-Constraints functions for calculating both the emissions and amount of CO₂ captured in the
+Constraint functions for calculating both the emissions and amount of CO₂ captured in the
 process when CO₂ capture is included as retrofit. It works similar to the approach of
 `EnergyModelsBase`.
 
@@ -18,7 +18,7 @@ Methods exist for the types
 [`CaptureEnergyEmissions`](@extref EnergyModelsBase.CaptureEnergyEmissions), and
 [`CaptureProcessEmissions`](@extref EnergyModelsBase.CaptureProcessEmissions).
 
-The functions are updated for a [`NetworkNodeWithRetrofit`](@ref)-node as the output is the
+The functions are updated for a [`NetworkNodeWithRetrofit`](@ref) node as the output is the
 CO₂ proxy and not CO₂.
 """
 function EMB.constraints_ext_data(
@@ -132,21 +132,21 @@ end
 """
     EMB.constraints_ext_data(m, n::CCSRetroFit, 𝒯, 𝒫, modeltype::EnergyModel, data::CaptureData)
 
-Constraints functions for calculating both the emissions and amount of CO₂ captured in the
+Constraint functions for calculating both the emissions and amount of CO₂ captured in the
 CO₂ capture unit.
 
 There exist several configurations for incorporation of CO₂ capture:
 1. `data::CaptureProcessEnergyEmissions`:\n
-   Capture of both the flue gas emissions, process emissions, and energy usage related emissions.
+   Capture of the flue gas emissions, process emissions, and energy usage related emissions.
 2. `data::CaptureEnergyEmissions`:\n
    Capture of both the flue gas emissions and energy usage related emissions.
 3. `data::CaptureProcessEmissions`:\n
    Capture of both the flue gas emissions and process emissions.
 4. `data::CaptureFlueGas`:\n
-   Capture only both the flue gas emissions.
+   Capture of only the flue gas emissions.
 
-The functions are updated for a `CCSRetroFit`-node as CO₂ emissions require a different
-calculation due to the inclusion of the CO₂ proxy resource for the flue gas.
+The functions are updated for a [`CCSRetroFit`](@ref) node as CO₂ emissions require a
+different calculation due to the inclusion of the CO₂ proxy resource for the flue gas.
 """
 function EMB.constraints_ext_data(
     m,

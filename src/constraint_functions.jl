@@ -1,9 +1,11 @@
 """
     EMB.constraints_flow_out(m, n::CO2Source, 𝒯::TimeStructure, modeltype::EnergyModel)
 
-Function for creating the constraint on the outlet flow from `CO2Source`.
-The standard `constraints_flow_out` function does not allow CO₂ as an outlet flow as the
-CO₂ outlet flow is specified in the `constraints_ext_data` function to implement CO₂ capture.
+Function for creating the constraint on the outlet flow from [`CO2Source`](@ref).
+The standard [`constraints_flow_out`](@extref EnergyModelsBase.constraints_flow_out)
+function does not allow CO₂ as an outlet flow as the CO₂ outlet flow is specified in the
+[`constraints_ext_data`](@extref EnergyModelsBase.constraints_ext_data) function to
+implement CO₂ capture.
 """
 function EMB.constraints_flow_out(m, n::CO2Source, 𝒯::TimeStructure, modeltype::EnergyModel)
     # Declaration of the required subsets, including CO2
@@ -23,11 +25,13 @@ end
         modeltype::EnergyModel
     )
 
-Function for creating the constraint on the outlet flow from `NetworkNodeWithRetrofit`.
-The standard `constraints_flow_out` function would also constrain the outlet flow of the
-CO₂ proxy through the conversion factor. In the case of retrofitting CO₂ capture, this flow
-is instead constrained in the function `constraints_ext_data`, so that the CO₂ proxy is
-excluded from the constraint.
+Function for creating the constraint on the outlet flow from
+[`NetworkNodeWithRetrofit`](@ref). The standard
+[`constraints_flow_out`](@extref EnergyModelsBase.constraints_flow_out) function would also
+constrain the outlet flow of the CO₂ proxy through the conversion factor. In the case of
+retrofitting CO₂ capture, this flow is instead constrained in the function
+[`constraints_ext_data`](@extref EnergyModelsBase.constraints_ext_data), so that the CO₂
+proxy is excluded from the constraint.
 """
 function EMB.constraints_flow_out(
     m,

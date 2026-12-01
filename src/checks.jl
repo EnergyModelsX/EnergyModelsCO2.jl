@@ -3,7 +3,8 @@
 
 This method checks that a [`CO2Source`](@ref) node is valid.
 
-It reuses the standard checks of a `Source` node through calling the function
+It reuses the standard checks of a [`Source`](@extref EnergyModelsBase.Source) node through
+calling the function
 [`EMB.check_node_default`](@extref EnergyModelsBase.check_node_default), but adds an
 additional check on the data.
 
@@ -29,7 +30,8 @@ end
 
 This method checks that a [`CO2Storage`](@ref) node is valid.
 
-It reuses the standard checks of a `Storage` node through calling the function
+It reuses the standard checks of a [`Storage`](@extref EnergyModelsBase.Storage) node
+through calling the function
 [`EMB.check_node_default`](@extref EnergyModelsBase.check_node_default), but adds
 additional checks on the data and the storage behavior.
 
@@ -39,9 +41,10 @@ additional checks on the data and the storage behavior.
    `check_node_default`.
  - The field `data` does not include [`EmissionsData`](@extref EnergyModelsBase.EmissionsData),
    which includes all [`CaptureData`](@extref EnergyModelsBase.CaptureData).
- - A warning is given if the storage behavior is `AccumulatingEmissions`, as the level
+ - A warning is given if the storage behavior is
+   [`AccumulatingEmissions`](@extref EnergyModelsBase.AccumulatingEmissions), as the level
    is then not carried over to the next strategic period. The default
-   `AccumulatingStrategic` should be used.
+   [`AccumulatingStrategic`](@ref EnergyModelsCO2.AccumulatingStrategic) should be used.
 """
 function EMB.check_node(n::CO2Storage, 𝒯, modeltype::EnergyModel, check_timeprofiles::Bool)
 
