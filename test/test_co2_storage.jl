@@ -36,6 +36,7 @@ function co2_stor_case(;
     level = StorCap(FixedProfile(20000)),
     data = ExtensionData[],
     modeltype = co2_stor_modeltype(FixedProfile(20)),
+    behavior = EMC.AccumulatingStrategic,
 )
     # Define the different resources
     𝒫 = [co2, power, ch4]
@@ -48,7 +49,7 @@ function co2_stor_case(;
         FixedProfile(1),
         Dict(co2 => 1),
     )
-    co2_storage = CO2Storage(
+    co2_storage = CO2Storage{behavior}(
         "storage",
         charge,
         level,
@@ -84,13 +85,23 @@ function co2_stor_model(; kwargs...)
 end
 
 # Test that the fields of a `CO2Storage` are correctly checked
-# - EMB.check_node_default(n::Storage, 𝒯::TimeStructure, modeltype::EnergyModel, check_timeprofiles::Bool)
+# - EMB.check_node(n::CO2Storage, 𝒯::TimeStructure, modeltype::EnergyModel, check_timeprofiles::Bool)
 @testset "Check functions" begin
     # Set the global to true to suppress the error message
     EMB.TEST_ENV = true
 
     # Test that the default checks are called through a negative capacity
     @test_throws AssertionError co2_stor_model(; level = StorCap(FixedProfile(-1000)))
+
+    # Test that `EmissionsData`, including `CaptureData`, in `data` is not allowed
+    @test_throws AssertionError co2_stor_model(; data = [EmissionsEnergy()])
+    @test_throws AssertionError co2_stor_model(; data = [CaptureEnergyEmissions(0.9)])
+
+    # Test that `AccumulatingEmissions` results in a warning. The warning is only given once
+    # per Julia session (`maxlog = 1`).
+    @test_logs (:warn, r"AccumulatingEmissions") match_mode = :any co2_stor_model(;
+        behavior = AccumulatingEmissions,
+    )
 
     # Set the global to false to allow for error messages again
     EMB.TEST_ENV = false

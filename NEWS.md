@@ -2,6 +2,10 @@
 
 ## Unversioned
 
+### Enhancement
+
+* Added a `check_node` method for `CO2Storage`.
+
 ### Bugfix
 
 * Allowed `CaptureFlueGas` and `CaptureNone` to be constructed with a `Dict{<:ResourceEmit,T}`, *e.g.*, a dictionary with a single `ResourceEmit` key of a concrete type.
