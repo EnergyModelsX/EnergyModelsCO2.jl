@@ -1,9 +1,11 @@
 # [CO₂ capture retrofit](@id nodes-CCS_retrofit)
 
-A specific CO₂ source node is required as the default implementation of a [`RefSource`](@extref EnergyModelsBase.RefSource) does not allow for the CO₂ instance to be an output, as declared in the function [`constraints_flow_out`](@extref EnergyModelsBase man-con-flow).
-This is due to the implementation using [`CaptureData`](@extref EnergyModelsBase.CaptureData) in which the CO₂ oulet flow is calculated through the implementation of the capture rate.
-
-Hence, it is necessary to implement a CO₂ source node if one wants to model only a CO₂ source.
+CO₂ capture can be retrofitted to an existing technology through the combination of two nodes, [`RefNetworkNodeRetrofit`](@ref) and [`CCSRetroFit`](@ref).
+The first node represents the existing technology.
+It does not emit the CO₂ of its flue gas directly, but produces it as the proxy resource [`EnergyModelsCO2.co2_proxy`](@ref) that leaves the node as an output.
+The second node represents the capture unit.
+It takes up the proxy resource and captures a share of it, while the remainder is emitted.
+Hence, if no capacity of the capture unit is installed, all CO₂ of the existing technology is emitted.
 
 ## [Introduced type and its field](@id nodes-CCS_retrofit-fields)
 

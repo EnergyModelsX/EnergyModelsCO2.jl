@@ -23,8 +23,8 @@ When filing a bug report, please follow the following guidelines:
 
 ## Feature requests
 
-`EnergyModelsCO2` includes several new nodal descriptions for renewable energy producers.
-However, there can be a demand for additional requirements for the existing nodes or for new descriptions which fall below the umbrella of renewable energy producers.
+`EnergyModelsCO2` includes several new nodal descriptions for the CO₂ capture, transport, and storage chain.
+However, there can be a demand for additional requirements for the existing nodes or for new descriptions which fall below the umbrella of the CO₂ capture, transport, and storage chain.
 In this case, you can contribute through a feature request.
 
 Feature requests for `EnergyModelsCO2` should follow the guidelines developed for [`EnergyModelsBase`](https://energymodelsx.github.io/EnergyModelsBase.jl/stable/how-to/contribute/).

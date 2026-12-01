@@ -1,6 +1,6 @@
 # EnergyModelsCO2
 
-This Julia package implements three new nodes with corresponding JuMP variables and constraints, extending the package [`EnergyModelsBase`](https://energymodelsx.github.io/EnergyModelsBase.jl/) with more detailed representation of technologies within the CO₂ capture, transport, and storage value chain.
+This Julia package implements four new nodes with corresponding JuMP variables and constraints, extending the package [`EnergyModelsBase`](https://energymodelsx.github.io/EnergyModelsBase.jl/) with more detailed representation of technologies within the CO₂ capture, transport, and storage value chain.
 
 It implements the following new technology nodes:
 
