@@ -11,12 +11,13 @@
         data::Array{<:ExtensionData},
     )
 
-Legacy constructor for a `CO2Storage` with the 9 arguments above.
-`stor_res` must be a `ResourceEmit` and `output` is ignored, as `CO2Storage` has no `output`.
-It builds the charge capacity as `StorCapOpex(rate_cap, opex_var, opex_fixed)` and the level
-capacity as `StorCap(stor_cap)`.
-The new version of `CO2Storage` takes these two capacities directly and its parametric input
-defines the behaviour of the storage.
+Legacy constructor for a `CO2Storage` with the 9 arguments above. It will be removed in a
+future release.
+
+`stor_res` must be a `ResourceEmit` and `output` is ignored, as `CO2Storage` has no
+`output`. The charge capacity is built as `StorCapOpex(rate_cap, opex_var, opex_fixed)` and
+the level capacity as `StorCap(stor_cap)`. The new version of `CO2Storage` takes these two
+capacities directly and its parametric input defines the behaviour of the storage.
 """
 function CO2Storage(
     id,
@@ -53,8 +54,8 @@ end
 """
     NetworkCCSRetrofit(args)
 
-Legacy constructor `NetworkCCSRetrofit`
-This type was renamed to `RefNetworkNodeRetrofit` while everything else remains the same.
+Legacy constructor `NetworkCCSRetrofit`. This type was renamed to `RefNetworkNodeRetrofit`
+while everything else remains the same. It will be removed in a future release.
 """
 function NetworkCCSRetrofit(args...)
     @warn(
@@ -67,9 +68,10 @@ end
 
 """
     CaptureNone(emissions::Dict{<:ResourceEmit,T}, co2_capture::Float64)
+    CaptureNone(co2_capture::Float64)
 
-Legacy constructor for a `CaptureNone`.
-This type was renamed to `CaptureFlueGas` while everything else remains the same.
+Legacy constructor for a `CaptureNone`. This type was renamed to `CaptureFlueGas` while
+everything else remains the same. It will be removed in a future release.
 """
 function CaptureNone(emissions::Dict{<:ResourceEmit,T}, co2_capture::Float64) where {T}
     @warn(
