@@ -240,13 +240,13 @@ EMB.inputs(n::CCSRetroFit, p::Resource) = haskey(n.input, p) ? n.input[p] : 0
     co2_proxy(n::EMB.Node)
 
 Extract the instance of the CO₂ proxy. This function is available for all node types but
-will provide an error if the node type does not support CO₂ capture retrofit.
+throws an error if the node type does not support CO₂ capture retrofit.
 """
 function co2_proxy(n::EMB.Node)
     if hasfield(typeof(n), :co2_proxy)
         return n.co2_proxy
     else
-        @error("Composite type $(typeof(n)) does not support CO₂ capture retrofit.")
+        error("Composite type $(typeof(n)) does not support CO₂ capture retrofit.")
     end
 end
 

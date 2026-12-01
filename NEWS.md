@@ -5,6 +5,7 @@
 ### Bugfix
 
 * Allowed `CaptureFlueGas` and `CaptureNone` to be constructed with a `Dict{<:ResourceEmit,T}`, *e.g.*, a dictionary with a single `ResourceEmit` key of a concrete type.
+* Made `co2_proxy` throw an error for nodes that do not support CO₂ capture retrofit instead of logging it and returning `nothing`.
 
 ### Tests
 

@@ -314,14 +314,7 @@ end
             FixedProfile(0),
             Dict(ng => 1),
         )
-        # FIXME: `co2_proxy` logs an error and returns `nothing` for a node without the
-        #        field and without a method, although its docstring says that it will
-        #        provide an error. Replace by
-        #        `@test_throws ErrorException EMC.co2_proxy(source)`
-        res = @test_logs (:error, r"does not support CO₂ capture retrofit") begin
-            EMC.co2_proxy(source)
-        end
-        @test isnothing(res)
+        @test_throws ErrorException EMC.co2_proxy(source)
         n_method = TestRetrofitMethod(
             "process",
             FixedProfile(10),
