@@ -6,7 +6,7 @@
 
 * Added `check_node` methods for `CO2Storage`, `NetworkNodeWithRetrofit`, and `CCSRetroFit`.
 * Improved the documentation:
-  * Corrected the docstrings of multiple types and functions.
+  * Corrected the docstrings of multiple types and functions as well as typos, grammar, and cross references in the documentation pages.
   * Completed the mathematical description of the retrofit page, stated the possible storage behaviors of `CO2Storage`, and turned the requirement on its stored resource into a note.
 
 ### Bugfix

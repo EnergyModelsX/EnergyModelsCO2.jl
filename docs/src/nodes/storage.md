@@ -1,22 +1,22 @@
 # [CO₂ storage node](@id nodes-co2_storage)
 
-The reference storage node, [`RefStorage`](@extref EnergyModelsBase.RefStorage) is quite flexible with respect to the individual storage behaviours, that is cyclic (both representative and strategic) or accumulating as it is included as parametric type using the individual *[storage behaviours](@extref EnergyModelsBase lib-pub-nodes-stor_behav)*.
+The reference storage node, [`RefStorage`](@extref EnergyModelsBase.RefStorage) is quite flexible with respect to the individual storage behaviors, that is cyclic (both representative and strategic) or accumulating as it is included as parametric type using the individual *[storage behaviors](@extref EnergyModelsBase lib-pub-nodes-stor_behav)*.
 In addition, it allows for both charge and level different *[storage parameters](@extref EnergyModelsBase lib-pub-nodes-stor_par)*.
 It is however not possible at the moment to consider a storage balance between different strategic periods and the accumulation of CO₂ in the storage node.
 
-Hence, it is necessary to include a specific CO₂ storage node
+Hence, it is necessary to include a specific CO₂ storage node.
 
 ## [Introduced type and its field](@id nodes-co2_storage-fields)
 
 The [`CO2Storage`](@ref) node is similar to a [`RefStorage`](@extref EnergyModelsBase.RefStorage) with minor modifications to the implemented constraints.
-It introduces a new *[storage behavior](@extref EnergyModelsBase lib-pub-nodes-stor_behav)* to accomodate for the implementation of coupling the storage level balances between different strategic periods.
+It introduces a new *[storage behavior](@extref EnergyModelsBase lib-pub-nodes-stor_behav)* to accommodate for the implementation of coupling the storage level balances between different strategic periods.
 This storage behavior is called [`EnergyModelsCO2.AccumulatingStrategic`](@ref).
 The [`CO2Storage`](@ref) node furthermore does not include an outflow.
 
-!!! info "`StorageBehaviour` for `CO2Storage` nodes"
+!!! info "`StorageBehavior` for `CO2Storage` nodes"
     [`CO2Storage`](@ref) nodes utilize an outer constructor for specifying the storage behavior.
     This means that they can be automatically created with [`EnergyModelsCO2.AccumulatingStrategic`](@ref) without specifying it explicitly.
-    Only `Accumulating` storage behaviors are possible, as the type parameter excludes `Cyclic` behaviors.
+    Only [`Accumulating`](@extref EnergyModelsBase.Accumulating) storage behaviors are possible, as the type parameter excludes [`Cyclic`](@extref EnergyModelsBase.Cyclic) behaviors.
     If you plan to include a temporary CO₂ storage node, *e.g.* for storing captured CO₂ for subsequent utilization, it is best to utilize the [`RefStorage`](@extref EnergyModelsBase.RefStorage) node.
 
     The application of [`EnergyModelsRecedingHorizon`](https://github.com/EnergyModelsX/EnergyModelsRecedingHorizon.jl) requires you however to specify [`RecedingAccumulating`](https://github.com/EnergyModelsX/EnergyModelsRecedingHorizon.jl/blob/bc8832727c5df81f0f678618058bf524dc5d6987/src/structures/data.jl#L7).
@@ -34,14 +34,14 @@ The standard fields are given as:
   The level storage parameters must include a capacity.
   More information can be found on *[storage parameters](@extref EnergyModelsBase lib-pub-nodes-stor_par)*.
   !!! note "Permitted values for storage parameters in `charge` and `level`"
-      If the node should contain investments through the application of [`EnergyModelsInvestments`](https://energymodelsx.github.io/EnergyModelsInvestments.jl/), it is important to note that you can only use `FixedProfile` or `StrategicProfile` for the capacity, but not `RepresentativeProfile` or `OperationalProfile`.
+      If the node should contain investments through the application of [`EnergyModelsInvestments`](https://energymodelsx.github.io/EnergyModelsInvestments.jl/), it is important to note that you can only use [`FixedProfile`](@extref TimeStruct.FixedProfile) or [`StrategicProfile`](@extref TimeStruct.StrategicProfile) for the capacity, but not [`RepresentativeProfile`](@extref TimeStruct.RepresentativeProfile) or [`OperationalProfile`](@extref TimeStruct.OperationalProfile).
       Similarly, you can only use `FixedProfile` or `StrategicProfile` for the fixed OPEX, but not `RepresentativeProfile` or `OperationalProfile`.
       The variable operating expenses can be provided as `OperationalProfile` as well.
       In addition, all capacity and fixed OPEX values have to be non-negative.
 - **`stor_res::ResourceEmit`**:\
   The `stor_res` is the stored [`Resource`](@extref EnergyModelsBase.Resource).
   !!! note "Stored resource"
-      The stored resource is meant to be the CO₂ instance of the `EnergyModel`, that is `co2_instance(modeltype)`.
+      The stored resource is meant to be the CO₂ instance of the `EnergyModel`, that is [`co2_instance(modeltype)`](@extref EnergyModelsBase.co2_instance).
       Another [`ResourceEmit`](@extref EnergyModelsBase.ResourceEmit) works as well, but this is not checked.
 - **`input::Dict{<:Resource, <:Real}`**:\
   The field `input` includes [`Resource`](@extref EnergyModelsBase.Resource)s with their corresponding conversion factors as dictionaries.
@@ -74,13 +74,13 @@ with square brackets, while functions are represented as
 
 ``func\_example(index_1, index_2)``
 
-with parantheses.
+with parentheses.
 
 ### [Variables](@id nodes-co2_storage-math-var)
 
 #### [Standard variables](@id nodes-co2_storage-math-var-stand)
 
-The CO₂ storage node types utilize all standard variables from `RefStorage`, as described on the page *[Optimization variables](@extref EnergyModelsBase man-opt_var)*.
+The CO₂ storage node types utilize all standard variables from [`RefStorage`](@extref EnergyModelsBase.RefStorage), as described on the page *[Optimization variables](@extref EnergyModelsBase man-opt_var)*.
 The variables include:
 
 - [``\texttt{opex\_var}``](@extref EnergyModelsBase man-opt_var-opex)
@@ -93,7 +93,7 @@ The variables include:
 - [``\texttt{flow\_in}``](@extref EnergyModelsBase man-opt_var-flow)
 - [``\texttt{flow\_out}``](@extref EnergyModelsBase man-opt_var-flow)
 - [``\texttt{stor\_level\_Δ\_op}``](@extref EnergyModelsBase man-opt_var-cap)
-- [``\texttt{stor\_level\_Δ\_rp}``](@extref EnergyModelsBase man-opt_var-cap) if the `TimeStruct` includes `RepresentativePeriods`
+- [``\texttt{stor\_level\_Δ\_rp}``](@extref EnergyModelsBase man-opt_var-cap) if the `TimeStruct` includes [`RepresentativePeriods`](@extref TimeStruct.RepresentativePeriods)
 - [``\texttt{emissions\_node}``](@extref EnergyModelsBase man-opt_var-emissions)
 
 ``\texttt{stor\_discharge\_inst}`` is not created for `CO2Storage` nodes as we do not specify a `discharge` field.
@@ -117,7 +117,7 @@ In addition, all constraints are valid ``\forall t \in T`` (that is in all opera
 
 #### [Standard constraints](@id nodes-co2_storage-math-con-stand)
 
-CO₂ storages nodes utilize in general the standard constraints described on *[Constraint functions](@extref EnergyModelsBase man-con)* for `RefStorage` nodes.
+CO₂ storage nodes utilize in general the standard constraints described on *[Constraint functions](@extref EnergyModelsBase man-con)* for [`RefStorage`](@extref EnergyModelsBase.RefStorage) nodes.
 These standard constraints are:
 
 - `constraints_capacity_installed`:
@@ -172,7 +172,7 @@ These standard constraints are:
     The fixed and variable OPEX contribution for the level and the charge capacities are only included if the corresponding *[storage parameters](@extref EnergyModelsBase lib-pub-nodes-stor_par)* have a field `opex_fixed` and `opex_var`, respectively.
     Otherwise, they are omitted.
 
-The function `constraints_capacity` is extended with a new method for CO₂ storage nodes to allow for accounting for the upper bound of stored CO₂ in strategic periods.
+The function [`constraints_capacity`](@ref EnergyModelsBase.constraints_capacity) is extended with a new method for CO₂ storage nodes to allow for accounting for the upper bound of stored CO₂ in strategic periods.
 
 The standard constraints given by
 
@@ -189,7 +189,7 @@ are extended with a constraint on the total stored amount of CO₂ given as:
 \texttt{stor\_level\_inst}[n, first(t_{inv})] \geq \sum_{k=first(T^{inv})}^{t_{inv}} \texttt{stor\_level\_Δ\_sp}[n, k] \times duration\_strat(k)
 ```
 
-This constraint ensures that the sum off all stored CO₂ up to and including a given strategic period ``t_{inv}`` is constrained to the upper limit, even when considering the duration of the strategic periods.
+This constraint ensures that the sum of all stored CO₂ up to and including a given strategic period ``t_{inv}`` is constrained to the upper limit, even when considering the duration of the strategic periods.
 
 #### [Additional constraints](@id nodes-co2_storage-math-con-add)
 
@@ -209,13 +209,13 @@ The inlet flow constraints are given as
 ```
 
 This constraint allows the CO₂ storage node to act as CO₂ emitter in cases in which the storage capacity is exceeded.
-As the variable ``\texttt{emissions\_node}`` has by default no lower bound this is enforced in the function for CO₂:
+As the variable ``\texttt{emissions\_node}`` has by default no lower bound, this is enforced in the function for CO₂:
 
 ```math
 \texttt{emissions\_node}[n, t, \text{CO}_2] \geq 0
 ```
 
-As a CO₂ storage node should not include emissions other CO₂.
+As a CO₂ storage node should not include emissions other than CO₂.
 These are hence fixed for all other [`ResourceEmit`](@extref EnergyModelsBase.ResourceEmit) ``P^{em} \setminus \{\text{CO}_2\}`` to 0:
 
 ```math
@@ -236,10 +236,10 @@ Similarly, all outlet flows and the discharge rates are fixed to 0:
 
 The level constraints are in general slightly more complex to understand.
 The overall structure is outlined on *[Constraint functions](@extref EnergyModelsBase man-con-stor_level)*.
-The level constraints are called through the function `constraints_level` which then calls additional functions depending on the chosen time structure (whether it includes representative periods and/or operational scenarios) and the chosen *[storage behaviour](@extref EnergyModelsBase lib-pub-nodes-stor_behav)*.
+The level constraints are called through the function [`constraints_level`](@extref EnergyModelsBase.constraints_level) which then calls additional functions depending on the chosen time structure (whether it includes representative periods and/or operational scenarios) and the chosen *[storage behavior](@extref EnergyModelsBase lib-pub-nodes-stor_behav)*.
 
 The CO₂ storage node utilizes the majority of the concepts from `EnergyModelsBase` but requires adjustments for both constraining the variable ``\texttt{stor\_level\_Δ\_sp}`` and specifying how the storage node has to behave in the first operational period (of the first representative period) of a strategic period.
-This is achieved through dispatching on the functions `constraints_level_aux` and `previous_level`.
+This is achieved through dispatching on the functions [`constraints_level_aux`](@ref EnergyModelsBase.constraints_level_aux) and [`previous_level`](@ref EnergyModelsBase.previous_level).
 
 The constraints introduced in `constraints_level_aux` are given by
 
@@ -254,7 +254,7 @@ The constraints introduced in `constraints_level_aux` are given by
 
 corresponding to the change in the storage level in an operational period and strategic period, respectively.
 
-If the time structure includes representative periods, we also calculate the change of the storage level in each representative period within the function `constraints_level_iterate` (from `EnergyModelsBase`):
+If the time structure includes representative periods, we also calculate the change of the storage level in each representative period within the function [`constraints_level_iterate`](@extref EnergyModelsBase.constraints_level_iterate) (from `EnergyModelsBase`):
 
 ```math
   \texttt{stor\_level\_Δ\_rp}[n, t_{rp}] = \sum_{t \in t_{rp}}
