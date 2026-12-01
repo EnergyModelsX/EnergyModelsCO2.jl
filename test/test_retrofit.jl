@@ -143,30 +143,21 @@ end
 
 # Test that the fields of the `NetworkNodeWithRetrofit` nodes and of `CCSRetroFit` are
 # correctly checked
-# - EMB.check_node_default(n::NetworkNode, 𝒯::TimeStructure, modeltype::EnergyModel, check_timeprofiles::Bool)
+# - EMB.check_node(n::NetworkNodeWithRetrofit, 𝒯::TimeStructure, modeltype::EnergyModel, check_timeprofiles::Bool)
 @testset "Check functions" begin
     # Set the global to true to suppress the error message
     EMB.TEST_ENV = true
 
     # Test that the default checks are called through a negative capacity
-    process_cap = FixedProfile(-10)
-    for retrofit_type ∈ retrofit_types
-        @test_throws AssertionError retrofit_model(; retrofit_type, process_cap)
-    end
+    @test_throws AssertionError retrofit_model(; process_cap = FixedProfile(-10))
     @test_throws AssertionError retrofit_model(; ccs_cap = FixedProfile(-5))
 
-    # FIXME: A retrofit node without `CaptureData` passes the checks, although the
-    #        documentation requires it, and the model is created with an unconstrained
-    #        flow of the proxy. Replace by `@test_throws AssertionError` once the check
-    #        is implemented
-    @test isa(retrofit_model(; process_data = ExtensionData[])[1], Model)
+    # Test that a retrofit node requires `CaptureData`
+    @test_throws AssertionError retrofit_model(; process_data = ExtensionData[])
 
-    # FIXME: `CaptureFlueGas` is only implemented for a `CCSRetroFit`. It passes the
-    #        checks for a retrofit node, and the model is created with an unconstrained
-    #        flow of the proxy as there is no method of `constraints_ext_data`. Replace
-    #        by `@test_throws AssertionError` once the check is implemented
+    # Test that `CaptureFlueGas` is not allowed for a retrofit node
     process_data = ExtensionData[EMC.CaptureFlueGas(0.9)]
-    @test isa(retrofit_model(; process_data)[1], Model)
+    @test_throws AssertionError retrofit_model(; process_data)
 
     # FIXME: A `CCSRetroFit` without `CaptureData` passes the checks, although the
     #        documentation requires it, and the model is created with unconstrained flows

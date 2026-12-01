@@ -67,6 +67,7 @@ The standard fields are given as:
 - **`data::Vector{ExtensionData}`**:\
   An entry for providing additional data to the model.
   The `data` vector must include [`CaptureData`](@extref EnergyModelsBase.CaptureData) for both [`RefNetworkNodeRetrofit`](@ref) and [`CCSRetroFit`](@ref).
+  [`CaptureFlueGas`](@ref) is only allowed for [`CCSRetroFit`](@ref).
   It can include additional investment data when [`EnergyModelsInvestments`](https://energymodelsx.github.io/EnergyModelsInvestments.jl/) is used.
   !!! info "Meaning of the capture rate in both nodes"
       - [`RefNetworkNodeRetrofit`](@ref):\
