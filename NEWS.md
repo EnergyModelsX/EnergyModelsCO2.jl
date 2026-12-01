@@ -5,6 +5,8 @@
 ### Enhancement
 
 * Added `check_node` methods for `CO2Storage`, `NetworkNodeWithRetrofit`, and `CCSRetroFit`.
+* Improved the documentation:
+  * Completed the mathematical description of the retrofit page, stated the possible storage behaviors of `CO2Storage`, and turned the requirement on its stored resource into a note.
 
 ### Bugfix
 

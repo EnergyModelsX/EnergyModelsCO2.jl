@@ -267,7 +267,7 @@ In all methods, the process emissions of the other [`ResourceEmit`](@extref Ener
     ```math
     \begin{aligned}
       \texttt{emissions\_node}&[n, t, \text{CO}_2] = \\ &
-        (1-co2\_capture(data)) \times  CO2\_tot[n, t] + \\ &
+        (1-co2\_capture(data)) \times  CO2\_tot[n, t]
     \end{aligned}
     ```
 
@@ -372,7 +372,7 @@ while the CO₂ outlet flow is given as:
     ```
 
 !!! info "data::CaptureProcessEnergyEmissions"
-    The total produced CO₂ is calculated through an auxiliary expression as
+    The total produced CO₂ is calculated as
 
     ```math
     \begin{aligned}
@@ -382,12 +382,11 @@ while the CO₂ outlet flow is given as:
     \end{aligned}
     ```
 
-
-    This auxiliary variable is subsequently used to calculate the CO₂ emissions of the node as
+    In addition, we have to provide an upper limit on the outlet CO₂ flow to avoid achieving a higher capture rate than specified when the capture unit is dimensioned for a larger CO₂ proxy inlet flow rate:
 
     ```math
     \begin{aligned}
-      \texttt{flow\_out}&[n, t, \text{CO}_2] \leq  \\ &
+      \texttt{flow\_out}&[n, t, \text{CO}_2] \leq \\ &
         co2\_capture(data) \times \\ &
         (\texttt{flow\_in}[n, t, co2\_proxy(n)] + \\ &
         \texttt{cap\_use}[n, t] \times process\_emissions(data, \text{CO}_2, t) + \\ &

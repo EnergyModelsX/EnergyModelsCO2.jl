@@ -16,6 +16,7 @@ The [`CO2Storage`](@ref) node furthermore does not include an outflow.
 !!! info "`StorageBehaviour` for `CO2Storage` nodes"
     [`CO2Storage`](@ref) nodes utilize an outer constructor for specifying the storage behavior.
     This means that they can be automatically created with [`EnergyModelsCO2.AccumulatingStrategic`](@ref) without specifying it explicitly.
+    Only `Accumulating` storage behaviors are possible, as the type parameter excludes `Cyclic` behaviors.
     If you plan to include a temporary CO₂ storage node, *e.g.* for storing captured CO₂ for subsequent utilization, it is best to utilize the [`RefStorage`](@extref EnergyModelsBase.RefStorage) node.
 
     The application of [`EnergyModelsRecedingHorizon`](https://github.com/EnergyModelsX/EnergyModelsRecedingHorizon.jl) requires you however to specify [`RecedingAccumulating`](https://github.com/EnergyModelsX/EnergyModelsRecedingHorizon.jl/blob/bc8832727c5df81f0f678618058bf524dc5d6987/src/structures/data.jl#L7).
@@ -39,7 +40,9 @@ The standard fields are given as:
       In addition, all capacity and fixed OPEX values have to be non-negative.
 - **`stor_res::ResourceEmit`**:\
   The `stor_res` is the stored [`Resource`](@extref EnergyModelsBase.Resource).
-  It must correspond to your CO₂ instance specified in the `EnergyModel`.
+  !!! note "Stored resource"
+      The stored resource is meant to be the CO₂ instance of the `EnergyModel`, that is `co2_instance(modeltype)`.
+      Another [`ResourceEmit`](@extref EnergyModelsBase.ResourceEmit) works as well, but this is not checked.
 - **`input::Dict{<:Resource, <:Real}`**:\
   The field `input` includes [`Resource`](@extref EnergyModelsBase.Resource)s with their corresponding conversion factors as dictionaries.
   In the case of a CO₂ storage node, `input` should always include *CO₂* (the actual conversion value is not relevant as it is not utilized).
