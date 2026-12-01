@@ -252,7 +252,7 @@ end
             @test issetequal(outputs(n), [proxy, power])
             @test outputs(n, power) == 1
             @test outputs(n, proxy) == 0
-            @test outputs(n, ng) == 0
+            @test_throws KeyError outputs(n, ng)
             n_proxy = RefNetworkNodeRetrofit(
                 "process",
                 FixedProfile(10),
@@ -287,7 +287,7 @@ end
             @test issetequal(inputs(ccs), [proxy, ng])
             @test inputs(ccs, ng) == 0.05
             @test inputs(ccs, proxy) == 0
-            @test inputs(ccs, power) == 0
+            @test_throws KeyError inputs(ccs, power)
             ccs_proxy = CCSRetroFit(
                 "ccs",
                 FixedProfile(5),
@@ -325,17 +325,9 @@ end
             process_data,
         )
 
-        # FIXME: `outputs(n)` reads the field `co2_proxy` directly, although the
-        #        docstring of `NetworkNodeWithRetrofit` allows a method of `co2_proxy`
-        #        instead of the field. Replace by
-        #        `@test issetequal(outputs(n), [proxy, power])`
-        err = try
-            outputs(n_method)
-        catch e
-            e
-        end
-        @test isa(err, Exception)
-        @test occursin("co2_proxy", sprint(showerror, err))
+        @test issetequal(outputs(n_method), [proxy, power])
+        @test outputs(n_method, proxy) == 0
+        @test outputs(n_method, power) == 1
 
         @testset "CaptureFlueGas" begin
             # Functions of EnergyModelsBase

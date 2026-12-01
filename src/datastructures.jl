@@ -184,11 +184,12 @@ end
 When the node is a [`NetworkNodeWithRetrofit`](@ref), it returns the `co2_proxy` resource in
 addition to the keys of the `output` dictionary.
 
-If the resource `p` is specified, it returns the value of `output` resource `p` or 0 if `p`
-is the `co2_proxy` resource.
+If the resource `p` is specified, it returns 0 if `p` is the `co2_proxy` resource and the
+value of the `output` resource `p` otherwise (a `KeyError` if `p` is not in `output`).
 """
-EMB.outputs(n::NetworkNodeWithRetrofit) = unique(append!(Resource[n.co2_proxy], keys(n.output)))
-EMB.outputs(n::NetworkNodeWithRetrofit, p::Resource) = haskey(n.output, p) ? n.output[p] : 0
+EMB.outputs(n::NetworkNodeWithRetrofit) =
+    unique(append!(Resource[co2_proxy(n)], keys(n.output)))
+EMB.outputs(n::NetworkNodeWithRetrofit, p::Resource) = p == co2_proxy(n) ? 0 : n.output[p]
 
 """
     CCSRetroFit <: Network
@@ -230,11 +231,11 @@ end
 When the node is a [`CCSRetroFit`](@ref), it returns the `co2_proxy` resource in addition to
 the keys of the `input` dictionary.
 
-If the resource `p` is specified, it returns the value of `input` resource `p` or 0 if `p`
-is the `co2_proxy` resource.
+If the resource `p` is specified, it returns 0 if `p` is the `co2_proxy` resource and the
+value of the `input` resource `p` otherwise (a `KeyError` if `p` is not in `input`).
 """
-EMB.inputs(n::CCSRetroFit) = unique(append!(Resource[n.co2_proxy], keys(n.input)))
-EMB.inputs(n::CCSRetroFit, p::Resource) = haskey(n.input, p) ? n.input[p] : 0
+EMB.inputs(n::CCSRetroFit) = unique(append!(Resource[co2_proxy(n)], keys(n.input)))
+EMB.inputs(n::CCSRetroFit, p::Resource) = p == co2_proxy(n) ? 0 : n.input[p]
 
 """
     co2_proxy(n::EMB.Node)
