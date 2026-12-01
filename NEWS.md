@@ -1,5 +1,14 @@
 # Release Notes
 
+## Unversioned
+
+### Tests
+
+* Restructured the test set with one file per node.
+* Each file has the testsets *Check functions*, *Utility functions*, *Constructor methods*, and *Constraint implementation* with a case builder and expected values derived by hand.
+* Added the shared helper file `test/utils.jl` with `TEST_ATOL`, `OPTIMIZER`, `≲`, `≳`, and `element_optimize`.
+* Bugs and missing checks found by the new tests are tested in their current behavior and marked with `FIXME`.
+
 ## Version 0.9.0 (2026-06-04)
 
 * Renamed `Data` to `ExtensionData` and `constraints_data` to `constraints_ext_data` as introduced in [`EnergyModelsBase` v0.9.1](https://github.com/EnergyModelsX/EnergyModelsBase.jl/releases/tag/v0.9.1).
