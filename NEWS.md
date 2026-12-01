@@ -2,6 +2,10 @@
 
 ## Unversioned
 
+### Bugfix
+
+* Allowed `CaptureFlueGas` and `CaptureNone` to be constructed with a `Dict{<:ResourceEmit,T}`, *e.g.*, a dictionary with a single `ResourceEmit` key of a concrete type.
+
 ### Tests
 
 * Restructured the test set with one file per node.

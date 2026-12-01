@@ -410,14 +410,10 @@ end
         @test typeof(data_leg) == typeof(data_emi_ref)
         @test all(getproperty(data_leg, f) == getproperty(data_emi_ref, f) for f ∈ fnames)
 
-        # FIXME: The constructors require a `Dict{ResourceEmit,T}`, so that the dictionary
-        #        `Dict(co2 => 0.1)` of the type `Dict{ResourceEmit{Float64},Float64}` is
-        #        rejected, while the capture types of `EnergyModelsBase` accept any
-        #        `Dict{<:ResourceEmit,T}`. Replace by
-        #        `@test isa(EMC.CaptureFlueGas(Dict(co2 => 0.1), 0.9), EMC.CaptureFlueGas{Float64})`
-        #        and the same for `CaptureNone` (with a warning)
-        @test_throws MethodError EMC.CaptureFlueGas(Dict(co2 => 0.1), 0.9)
-        @test_throws MethodError CaptureNone(Dict(co2 => 0.1), 0.9)
+        # Test the constructors with a dictionary of the type `Dict{ResourceEmit{Float64},Float64}`
+        @test isa(EMC.CaptureFlueGas(Dict(co2 => 0.1), 0.9), EMC.CaptureFlueGas{Float64})
+        data_leg = @test_logs (:warn, r"`CaptureNone`") CaptureNone(Dict(co2 => 0.1), 0.9)
+        @test isa(data_leg, EMC.CaptureFlueGas{Float64})
     end
 end
 

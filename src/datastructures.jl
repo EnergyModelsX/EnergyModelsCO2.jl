@@ -257,11 +257,11 @@ Capture the proxy CO₂ instance but not the energy usage related emissions and 
 emissions. Does not require `emissions` as input, but can be supplied.
 
 # Fields
-- **`emissions::Dict{ResourceEmit, T}`** are the emissions per unit produced.
+- **`emissions::Dict{<:ResourceEmit, T}`** are the emissions per unit produced.
 - **`co2_capture::Float64`** is the CO₂ capture rate.
 """
 struct CaptureFlueGas{T} <: CaptureData{T}
-    emissions::Dict{ResourceEmit,T}
+    emissions::Dict{<:ResourceEmit,T}
     co2_capture::Float64
 end
 CaptureFlueGas(co2_capture::Float64) = CaptureFlueGas(Dict{ResourceEmit,Float64}(), co2_capture)
