@@ -66,7 +66,7 @@ is not a required input due to the utilization of an outer constructor.
 - **`level::EMB.UnionCapacity`** are the level parameters of the `CO2Storage` node.
   Depending on the chosen type, the charge parameters can include variable OPEX and/or
   fixed OPEX.
-- **`stor_res::Resource`** is the stored `Resource`.
+- **`stor_res::ResourceEmit`** is the stored `ResourceEmit`.
 - **`input::Dict{<:Resource, <:Real}`** are the input `Resource`s with conversion value `Real`.
 - **`data::Array{<:ExtensionData}`** is the additional data (e.g. for investments). The field `data`
   is conditional through usage of a constructor.
@@ -192,7 +192,7 @@ EMB.outputs(n::NetworkNodeWithRetrofit) =
 EMB.outputs(n::NetworkNodeWithRetrofit, p::Resource) = p == co2_proxy(n) ? 0 : n.output[p]
 
 """
-    CCSRetroFit <: Network
+    CCSRetroFit <: NetworkNode
 
 This node allows for investments into CO₂ capture retrofit to a [`RefNetworkNodeRetrofit`](@ref)
 node. The capture process is implemented through the variable `:cap_use`

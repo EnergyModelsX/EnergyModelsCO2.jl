@@ -10,7 +10,7 @@ additional check on the data.
 ## Checks
  - The field `cap` is required to be non-negative.
  - The values of the dictionary `output` are required to be non-negative.
- - The value of the field `fixed_opex` is required to be non-negative and
+ - The value of the field `opex_fixed` is required to be non-negative and
    accessible through a `StrategicPeriod` as outlined in the function
    `check_fixed_opex(n, 𝒯ᴵⁿᵛ, check_timeprofiles)`.
  - The field `data` does not include [`CaptureData`](@extref EnergyModelsBase.CaptureData).

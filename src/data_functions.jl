@@ -6,12 +6,17 @@
         𝒯,
         𝒫,
         modeltype::EnergyModel,
-        data::EmissionsData
+        data::CaptureData
     )
 
 Constraints functions for calculating both the emissions and amount of CO₂ captured in the
 process when CO₂ capture is included as retrofit. It works similar to the approach of
 `EnergyModelsBase`.
+
+Methods exist for the types
+[`CaptureProcessEnergyEmissions`](@extref EnergyModelsBase.CaptureProcessEnergyEmissions),
+[`CaptureEnergyEmissions`](@extref EnergyModelsBase.CaptureEnergyEmissions), and
+[`CaptureProcessEmissions`](@extref EnergyModelsBase.CaptureProcessEmissions).
 
 The functions are updated for a [`NetworkNodeWithRetrofit`](@ref)-node as the output is the
 CO₂ proxy and not CO₂.
@@ -125,7 +130,7 @@ function EMB.constraints_ext_data(
 end
 
 """
-    EMB.constraints_ext_data(m, n::CCSRetroFit, 𝒯, 𝒫, modeltype::EnergyModel, data::EmissionsData)
+    EMB.constraints_ext_data(m, n::CCSRetroFit, 𝒯, 𝒫, modeltype::EnergyModel, data::CaptureData)
 
 Constraints functions for calculating both the emissions and amount of CO₂ captured in the
 CO₂ capture unit.
