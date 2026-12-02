@@ -252,7 +252,7 @@ end
             @test issetequal(outputs(n), [proxy, power])
             @test outputs(n, power) == 1
             @test outputs(n, proxy) == 0
-            @test outputs(n, ng) == 0
+            @test_throws KeyError outputs(n, ng)
             n_proxy = RefNetworkNodeRetrofit(
                 "process",
                 FixedProfile(10),
@@ -287,7 +287,7 @@ end
             @test issetequal(inputs(ccs), [proxy, ng])
             @test inputs(ccs, ng) == 0.05
             @test inputs(ccs, proxy) == 0
-            @test inputs(ccs, power) == 0
+            @test_throws KeyError inputs(ccs, power)
             ccs_proxy = CCSRetroFit(
                 "ccs",
                 FixedProfile(5),
@@ -314,14 +314,7 @@ end
             FixedProfile(0),
             Dict(ng => 1),
         )
-        # FIXME: `co2_proxy` logs an error and returns `nothing` for a node without the
-        #        field and without a method, although its docstring says that it will
-        #        provide an error. Replace by
-        #        `@test_throws ErrorException EMC.co2_proxy(source)`
-        res = @test_logs (:error, r"does not support CO₂ capture retrofit") begin
-            EMC.co2_proxy(source)
-        end
-        @test isnothing(res)
+        @test_throws ErrorException EMC.co2_proxy(source)
         n_method = TestRetrofitMethod(
             "process",
             FixedProfile(10),
@@ -332,17 +325,9 @@ end
             process_data,
         )
 
-        # FIXME: `outputs(n)` reads the field `co2_proxy` directly, although the
-        #        docstring of `NetworkNodeWithRetrofit` allows a method of `co2_proxy`
-        #        instead of the field. Replace by
-        #        `@test issetequal(outputs(n), [proxy, power])`
-        err = try
-            outputs(n_method)
-        catch e
-            e
-        end
-        @test isa(err, Exception)
-        @test occursin("co2_proxy", sprint(showerror, err))
+        @test issetequal(outputs(n_method), [proxy, power])
+        @test outputs(n_method, proxy) == 0
+        @test outputs(n_method, power) == 1
 
         @testset "CaptureFlueGas" begin
             # Functions of EnergyModelsBase
@@ -410,14 +395,10 @@ end
         @test typeof(data_leg) == typeof(data_emi_ref)
         @test all(getproperty(data_leg, f) == getproperty(data_emi_ref, f) for f ∈ fnames)
 
-        # FIXME: The constructors require a `Dict{ResourceEmit,T}`, so that the dictionary
-        #        `Dict(co2 => 0.1)` of the type `Dict{ResourceEmit{Float64},Float64}` is
-        #        rejected, while the capture types of `EnergyModelsBase` accept any
-        #        `Dict{<:ResourceEmit,T}`. Replace by
-        #        `@test isa(EMC.CaptureFlueGas(Dict(co2 => 0.1), 0.9), EMC.CaptureFlueGas{Float64})`
-        #        and the same for `CaptureNone` (with a warning)
-        @test_throws MethodError EMC.CaptureFlueGas(Dict(co2 => 0.1), 0.9)
-        @test_throws MethodError CaptureNone(Dict(co2 => 0.1), 0.9)
+        # Test the constructors with a dictionary of the type `Dict{ResourceEmit{Float64},Float64}`
+        @test isa(EMC.CaptureFlueGas(Dict(co2 => 0.1), 0.9), EMC.CaptureFlueGas{Float64})
+        data_leg = @test_logs (:warn, r"`CaptureNone`") CaptureNone(Dict(co2 => 0.1), 0.9)
+        @test isa(data_leg, EMC.CaptureFlueGas{Float64})
     end
 end
 

@@ -2,6 +2,13 @@
 
 ## Unversioned
 
+### Bugfix
+
+* Allowed `CaptureFlueGas` and `CaptureNone` to be constructed with a `Dict{<:ResourceEmit,T}`, *e.g.*, a dictionary with a single `ResourceEmit` key of a concrete type.
+* Made `co2_proxy` throw an error for nodes that do not support CO₂ capture retrofit instead of logging it and returning `nothing`.
+* Used `co2_proxy(n)` instead of the field in `inputs` and `outputs`, so that nodes with a method `co2_proxy` instead of the field work.
+* Made `outputs(n, p)` of a `NetworkNodeWithRetrofit` and `inputs(n, p)` of a `CCSRetroFit` return 0 only for the `co2_proxy` and throw a `KeyError` for other resources that are not in `output` or `input`.
+
 ### Tests
 
 * Restructured the test set with one file per node.

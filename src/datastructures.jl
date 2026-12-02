@@ -184,11 +184,12 @@ end
 When the node is a [`NetworkNodeWithRetrofit`](@ref), it returns the `co2_proxy` resource in
 addition to the keys of the `output` dictionary.
 
-If the resource `p` is specified, it returns the value of `output` resource `p` or 0 if `p`
-is the `co2_proxy` resource.
+If the resource `p` is specified, it returns 0 if `p` is the `co2_proxy` resource and the
+value of the `output` resource `p` otherwise (a `KeyError` if `p` is not in `output`).
 """
-EMB.outputs(n::NetworkNodeWithRetrofit) = unique(append!(Resource[n.co2_proxy], keys(n.output)))
-EMB.outputs(n::NetworkNodeWithRetrofit, p::Resource) = haskey(n.output, p) ? n.output[p] : 0
+EMB.outputs(n::NetworkNodeWithRetrofit) =
+    unique(append!(Resource[co2_proxy(n)], keys(n.output)))
+EMB.outputs(n::NetworkNodeWithRetrofit, p::Resource) = p == co2_proxy(n) ? 0 : n.output[p]
 
 """
     CCSRetroFit <: Network
@@ -230,23 +231,23 @@ end
 When the node is a [`CCSRetroFit`](@ref), it returns the `co2_proxy` resource in addition to
 the keys of the `input` dictionary.
 
-If the resource `p` is specified, it returns the value of `input` resource `p` or 0 if `p`
-is the `co2_proxy` resource.
+If the resource `p` is specified, it returns 0 if `p` is the `co2_proxy` resource and the
+value of the `input` resource `p` otherwise (a `KeyError` if `p` is not in `input`).
 """
-EMB.inputs(n::CCSRetroFit) = unique(append!(Resource[n.co2_proxy], keys(n.input)))
-EMB.inputs(n::CCSRetroFit, p::Resource) = haskey(n.input, p) ? n.input[p] : 0
+EMB.inputs(n::CCSRetroFit) = unique(append!(Resource[co2_proxy(n)], keys(n.input)))
+EMB.inputs(n::CCSRetroFit, p::Resource) = p == co2_proxy(n) ? 0 : n.input[p]
 
 """
     co2_proxy(n::EMB.Node)
 
 Extract the instance of the CO₂ proxy. This function is available for all node types but
-will provide an error if the node type does not support CO₂ capture retrofit.
+throws an error if the node type does not support CO₂ capture retrofit.
 """
 function co2_proxy(n::EMB.Node)
     if hasfield(typeof(n), :co2_proxy)
         return n.co2_proxy
     else
-        @error("Composite type $(typeof(n)) does not support CO₂ capture retrofit.")
+        error("Composite type $(typeof(n)) does not support CO₂ capture retrofit.")
     end
 end
 
@@ -257,11 +258,11 @@ Capture the proxy CO₂ instance but not the energy usage related emissions and 
 emissions. Does not require `emissions` as input, but can be supplied.
 
 # Fields
-- **`emissions::Dict{ResourceEmit, T}`** are the emissions per unit produced.
+- **`emissions::Dict{<:ResourceEmit, T}`** are the emissions per unit produced.
 - **`co2_capture::Float64`** is the CO₂ capture rate.
 """
 struct CaptureFlueGas{T} <: CaptureData{T}
-    emissions::Dict{ResourceEmit,T}
+    emissions::Dict{<:ResourceEmit,T}
     co2_capture::Float64
 end
 CaptureFlueGas(co2_capture::Float64) = CaptureFlueGas(Dict{ResourceEmit,Float64}(), co2_capture)
