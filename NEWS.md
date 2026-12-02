@@ -2,6 +2,10 @@
 
 ## Unversioned
 
+### Enhancement
+
+* Added `check_node` methods for `CO2Storage`, `NetworkNodeWithRetrofit`, and `CCSRetroFit`.
+
 ### Bugfix
 
 * Allowed `CaptureFlueGas` and `CaptureNone` to be constructed with a `Dict{<:ResourceEmit,T}`, *e.g.*, a dictionary with a single `ResourceEmit` key of a concrete type.

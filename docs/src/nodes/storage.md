@@ -49,6 +49,7 @@ The standard fields are given as:
 - **`data::Vector{ExtensionData}`**:\
   An entry for providing additional data to the model.
   In the current version, it is only relevant for additional investment data when [`EnergyModelsInvestments`](https://energymodelsx.github.io/EnergyModelsInvestments.jl/) is used.
+  The field cannot include [`EmissionsData`](@extref EnergyModelsBase.EmissionsData), including any [`CaptureData`](@extref EnergyModelsBase.CaptureData).
 
 !!! danger "The field `output`"
     CO₂ storage nodes do not allow for the specification of an output field.
