@@ -2,16 +2,17 @@
 """
     AccumulatingStrategic <: Accumulating
 
-`StorageBehavior` which accumulates all inflow within a strategic period and transfers the
-level to the next strategic period. This approach is used for [`CO2Storage`](@ref) nodes.
+[`StorageBehavior`](@extref EnergyModelsBase.StorageBehavior) which accumulates all inflow
+within a strategic period and transfers the level to the next strategic period. This
+approach is used for [`CO2Storage`](@ref) nodes.
 """
 struct AccumulatingStrategic <: Accumulating end
 
 """
     CO2Source <: Source
 
-A CO₂ `Source` node. Its only difference from a [`RefSource`](@extref EnergyModelsBase.RefSource)
-is that is allows for CO₂ as outlet.
+A CO₂ [`Source`](@extref EnergyModelsBase.Source) node. Its only difference from a
+[`RefSource`](@extref EnergyModelsBase.RefSource) is that it allows for CO₂ as outlet.
 
 # Fields
 - **`id`** is the name/identifier of the node.
@@ -19,8 +20,8 @@ is that is allows for CO₂ as outlet.
 - **`opex_var::TimeProfile`** is the variational operational costs per energy unit produced.
 - **`opex_fixed::TimeProfile`** is the fixed operational costs.
 - **`output::Dict{<:Resource, <:Real}`** are the generated `Resource`s with conversion value `Real`.
-- **`data::Array{<:ExtensionData}`** is the additional data (e.g. for investments). The field `data`
-  is conditional through usage of a constructor.
+- **`data::Array{<:ExtensionData}`** is the additional data (*e.g.*, for investments). The
+  field `data` is conditional through usage of a constructor.
 """
 struct CO2Source <: Source
     id::Any
@@ -46,30 +47,31 @@ end
 This node has an installed injection rate capacity through `charge` and a storage capacity
 `level`.
 
-The storage level (accountet by the optimization variable `stor_level`) will
-increase during all strategic periods (sp), *i.e.*, the stored resource can not be
-taken out of the storage. It requires hence to use an `Accumulating` `StorageBehavior`.
+The storage level (accounted by the optimization variable `stor_level`) will increase
+during all strategic periods (sp), *i.e.*, the stored resource cannot be taken out of the
+storage. It requires hence to use an [`Accumulating`](@extref EnergyModelsBase.Accumulating)
+[`StorageBehavior`](@extref EnergyModelsBase.StorageBehavior).
 
-The initial storage level in a strategic period is set to the storage level at
-the end of the previous sp. Note that the increased storage level during a sp
-is multiplied with the length of the sp when the initial storage level for the
-next sp is set.
+The initial storage level in a strategic period is set to the storage level at the end of
+the previous sp. Note that the increased storage level during a sp is multiplied with the
+length of the sp when the initial storage level for the next sp is set.
 
-This is achieved through the parametric input [`AccumulatingStrategic`](@ref). This input
-is not a required input due to the utilization of an outer constructor.
+This is achieved through the parametric input [`AccumulatingStrategic`](@ref
+EnergyModelsCO2.AccumulatingStrategic). This input is not a required input due to the
+utilization of an outer constructor.
 
 # Fields
-- **`id`** is the name/identifyer of the node.
+- **`id`** is the name/identifier of the node.
 - **`charge::EMB.UnionCapacity`** are the charging parameters of the `CO2Storage` node.
   Depending on the chosen type, the charge parameters can include variable OPEX and/or
   fixed OPEX.
 - **`level::EMB.UnionCapacity`** are the level parameters of the `CO2Storage` node.
-  Depending on the chosen type, the charge parameters can include variable OPEX and/or
+  Depending on the chosen type, the level parameters can include variable OPEX and/or
   fixed OPEX.
-- **`stor_res::Resource`** is the stored `Resource`.
+- **`stor_res::ResourceEmit`** is the stored `ResourceEmit`.
 - **`input::Dict{<:Resource, <:Real}`** are the input `Resource`s with conversion value `Real`.
-- **`data::Array{<:ExtensionData}`** is the additional data (e.g. for investments). The field `data`
-  is conditional through usage of a constructor.
+- **`data::Array{<:ExtensionData}`** is the additional data (*e.g.*, for investments). The
+  field `data` is conditional through usage of a constructor.
 """
 struct CO2Storage{T<:Accumulating} <: Storage{T}
     id::Any
@@ -129,14 +131,14 @@ EMB.outputs(n::CO2Storage) = Resource[]
 EMB.outputs(n::CO2Storage, p::Resource) = 0
 
 """
-    NetworkNodeWithRetrofit <:NetworkNode
+    NetworkNodeWithRetrofit <: NetworkNode
 
 Abstract supertype for allowing retrofitting CO₂ capture to a node.
 Its application requires the user to
 
 1. define their own node as subtype of `NetworkNodeWithRetrofit` and
-2. include a field `co2_proxy` in said node or alternatively define a method for `co2_proxy`
-   for the node.
+2. include a field `co2_proxy` in said node or alternatively define a method for
+   [`co2_proxy`](@ref EnergyModelsCO2.co2_proxy) for the node.
 
 The application is best explained by [`RefNetworkNodeRetrofit`](@ref) which illustrates it
 for a [`RefNetworkNode`](@extref EnergyModelsBase.RefNetworkNode) node.
@@ -146,7 +148,8 @@ abstract type NetworkNodeWithRetrofit <:NetworkNode end
 """
     RefNetworkNodeRetrofit <: NetworkNodeWithRetrofit
 
-This node allows for retrofitting CO₂ capture to a `NetworkNode`.
+This node allows for retrofitting CO₂ capture to a
+[`NetworkNode`](@extref EnergyModelsBase.NetworkNode).
 
 It corresponds to a [`RefNetworkNode`](@extref EnergyModelsBase.RefNetworkNode) node in
 which the CO₂ is not emitted. Instead, it is transferred to a `co2_proxy` that is fed
@@ -164,7 +167,7 @@ The `co2_proxy` does not have to be specified as `output` resource.
   `co2_proxy` is required to be included to be available to have CO₂ capture applied properly.
 - **`co2_proxy::Resource`** is the instance of the `Resource` used for calculating internally
   the CO₂ flow from the `RefNetworkNodeRetrofit` to the `CCSRetroFit` node.
-- **`data::Array{<:ExtensionData}`** is the additional data (e.g. for investments).
+- **`data::Array{<:ExtensionData}`** is the additional data (*e.g.*, for investments).
 """
 struct RefNetworkNodeRetrofit <: NetworkNodeWithRetrofit
     id::Any
@@ -192,10 +195,11 @@ EMB.outputs(n::NetworkNodeWithRetrofit) =
 EMB.outputs(n::NetworkNodeWithRetrofit, p::Resource) = p == co2_proxy(n) ? 0 : n.output[p]
 
 """
-    CCSRetroFit <: Network
+    CCSRetroFit <: NetworkNode
 
-This node allows for investments into CO₂ capture retrofit to a [`RefNetworkNodeRetrofit`](@ref)
-node. The capture process is implemented through the variable `:cap_use`
+This node allows for investments into CO₂ capture retrofit to a
+[`RefNetworkNodeRetrofit`](@ref) node. The capture process is implemented through the
+variable `:cap_use`.
 
 The `co2_proxy` does not have to be specified as `input` resource.
 
@@ -210,7 +214,7 @@ The `co2_proxy` does not have to be specified as `input` resource.
   properly.
 - **`co2_proxy::Resource`** is the instance of the `Resource` used for calculating internally
   the CO₂ flow from the `RefNetworkNodeRetrofit` to the `CCSRetroFit` node.
-- **`data::Array{<:ExtensionData}`** is the additional data (e.g. for investments).
+- **`data::Array{<:ExtensionData}`** is the additional data (*e.g.*, for investments).
 """
 struct CCSRetroFit <: NetworkNode
     id::Any
@@ -226,7 +230,6 @@ end
 """
     EMB.inputs(n::CCSRetroFit)
     EMB.inputs(n::CCSRetroFit, p::Resource)
-
 
 When the node is a [`CCSRetroFit`](@ref), it returns the `co2_proxy` resource in addition to
 the keys of the `input` dictionary.

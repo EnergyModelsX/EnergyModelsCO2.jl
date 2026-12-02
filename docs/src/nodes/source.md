@@ -1,7 +1,7 @@
 # [CO₂ source node](@id nodes-co2_source)
 
 A specific CO₂ source node is required as the default implementation of a [`RefSource`](@extref EnergyModelsBase.RefSource) does not allow for the CO₂ instance to be an output, as declared in the function [`constraints_flow_out`](@extref EnergyModelsBase man-con-flow).
-This is due to the implementation using [`CaptureData`](@extref EnergyModelsBase.CaptureData) in which the CO₂ oulet flow is calculated through the implementation of the capture rate.
+This is due to the implementation using [`CaptureData`](@extref EnergyModelsBase.CaptureData) in which the CO₂ outlet flow is calculated through the implementation of the capture rate.
 
 Hence, it is necessary to implement a CO₂ source node if one wants to model only a CO₂ source.
 
@@ -19,7 +19,7 @@ The standard fields are given as:
   This is similar to the approach utilized in `EnergyModelsBase`.
 - **`cap::TimeProfile`**:\
   The installed capacity corresponds to the potential usage of the node.\
-  If the node should contain investments through the application of [`EnergyModelsInvestments`](https://energymodelsx.github.io/EnergyModelsInvestments.jl/), it is important to note that you can only use `FixedProfile` or `StrategicProfile` for the capacity, but not `RepresentativeProfile` or `OperationalProfile`.
+  If the node should contain investments through the application of [`EnergyModelsInvestments`](https://energymodelsx.github.io/EnergyModelsInvestments.jl/), it is important to note that you can only use [`FixedProfile`](@extref TimeStruct.FixedProfile) or [`StrategicProfile`](@extref TimeStruct.StrategicProfile) for the capacity, but not [`RepresentativeProfile`](@extref TimeStruct.RepresentativeProfile) or [`OperationalProfile`](@extref TimeStruct.OperationalProfile).
   In addition, all values have to be non-negative.
 - **`opex_var::TimeProfile`**:\
   The variable operating expenses are based on the capacity utilization through the variable [`:cap_use`](@extref EnergyModelsBase man-opt_var-cap).
@@ -43,9 +43,9 @@ The standard fields are given as:
 
   !!! warning "Using `EmissionsData`"
       CO₂ source nodes are not compatible with [`CaptureData`](@extref EnergyModelsBase.CaptureData).
-      This is is also checked in the [`EnergyModelsBase.check_node`](@ref) function.
+      This is also checked in the [`EnergyModelsBase.check_node`](@ref) function.
 
-      CO₂ source nodes can only us [`EmissionsProcess`](@extref EnergyModelsBase.EmissionsProcess).
+      CO₂ source nodes can only use [`EmissionsProcess`](@extref EnergyModelsBase.EmissionsProcess).
 
 ### [Additional fields](@id nodes-co2_source-fields-new)
 
@@ -62,13 +62,13 @@ with square brackets, while functions are represented as
 
 ``func\_example(index_1, index_2)``
 
-with parantheses.
+with parentheses.
 
 ### [Variables](@id nodes-co2_source-math-var)
 
 #### [Standard variables](@id nodes-co2_source-math-var-stand)
 
-The CO₂ source node types utilize all standard variables from the `RefSource`, as described on the page *[Optimization variables](@extref EnergyModelsBase man-opt_var)*.
+The CO₂ source node types utilize all standard variables from the [`RefSource`](@extref EnergyModelsBase.RefSource), as described on the page *[Optimization variables](@extref EnergyModelsBase man-opt_var)*.
 The variables include:
 
 - [``\texttt{opex\_var}``](@extref EnergyModelsBase man-opt_var-opex)
@@ -76,10 +76,10 @@ The variables include:
 - [``\texttt{cap\_use}``](@extref EnergyModelsBase man-opt_var-cap)
 - [``\texttt{cap\_inst}``](@extref EnergyModelsBase man-opt_var-cap)
 - [``\texttt{flow\_out}``](@extref EnergyModelsBase man-opt_var-flow)
-- [``\texttt{emissions\_node}``](@extref EnergyModelsBase man-opt_var-emissions) if `EmissionsData` is added to the field `data`
+- [``\texttt{emissions\_node}``](@extref EnergyModelsBase man-opt_var-emissions) if [`EmissionsData`](@extref EnergyModelsBase.EmissionsData) is added to the field `data`
 
 !!! note
-    CO₂ source nodes are not compatible with `CaptureData`.
+    CO₂ source nodes are not compatible with [`CaptureData`](@extref EnergyModelsBase.CaptureData).
     Hence, you can only provide [`EmissionsProcess`](@extref EnergyModelsBase.EmissionsProcess) to the node.
 
 #### [Additional variables](@id nodes-co2_source-math-add)
@@ -136,7 +136,7 @@ These standard constraints are:
 - `constraints_ext_data`:\
   This function is only called for specified data of the CO₂ source, see above.
 
-The function `constraints_flow_out` is extended with a new method for CO₂ source nodes to allow the inclusion of CO₂:
+The function [`constraints_flow_out`](@ref EnergyModelsBase.constraints_flow_out) is extended with a new method for CO₂ source nodes to allow the inclusion of CO₂:
 
 ```math
 \texttt{flow\_out}[n, t, p] =

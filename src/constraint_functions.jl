@@ -1,12 +1,14 @@
 """
     EMB.constraints_flow_out(m, n::CO2Source, 𝒯::TimeStructure, modeltype::EnergyModel)
 
-Function for creating the constraint on the outlet flow from `CO2Source`.
-The standard `constraints_flow_out` function does not allow CO₂ as an outlet flow as the
-CO₂ outlet flow is specified in the `constraints_ext_data` function to implement CO₂ capture.
+Function for creating the constraint on the outlet flow from [`CO2Source`](@ref).
+The standard [`constraints_flow_out`](@extref EnergyModelsBase.constraints_flow_out)
+function does not allow CO₂ as an outlet flow as the CO₂ outlet flow is specified in the
+[`constraints_ext_data`](@extref EnergyModelsBase.constraints_ext_data) function to
+implement CO₂ capture.
 """
 function EMB.constraints_flow_out(m, n::CO2Source, 𝒯::TimeStructure, modeltype::EnergyModel)
-    # Declaration of the required subsets, excluding CO2, if specified
+    # Declaration of the required subsets, including CO2
     𝒫ᵒᵘᵗ = outputs(n)
 
     # Constraint for the individual output stream connections
@@ -23,9 +25,13 @@ end
         modeltype::EnergyModel
     )
 
-Function for creating the constraint on the outlet flow from `NetworkNodeWithRetrofit`.
-The standard `constraints_flow_out` function does allow for the CO₂ proxy as an outlet flow.
-In the case of retrofitting CO2 capture, this flow constraint is handlded
+Function for creating the constraint on the outlet flow from
+[`NetworkNodeWithRetrofit`](@ref). The standard
+[`constraints_flow_out`](@extref EnergyModelsBase.constraints_flow_out) function would also
+constrain the outlet flow of the CO₂ proxy through the conversion factor. In the case of
+retrofitting CO₂ capture, this flow is instead constrained in the function
+[`constraints_ext_data`](@extref EnergyModelsBase.constraints_ext_data), so that the CO₂
+proxy is excluded from the constraint.
 """
 function EMB.constraints_flow_out(
     m,
@@ -44,10 +50,12 @@ function EMB.constraints_flow_out(
 end
 
 """
-    EMB.constraints_level_aux(m, n::Storage, 𝒯, 𝒫, modeltype::EnergyModel)
+    EMB.constraints_level_aux(m, n::CO2Storage, 𝒯, 𝒫, modeltype::EnergyModel)
 
-Function for creating the Δ constraint for the level of a reference storage node with a
-`ResourceCarrier` resource.
+Function for creating the Δ constraints for the level of a [`CO2Storage`](@ref) node.
+The change in the level in an operational period is equal to the usage of the charge
+capacity. The change in the level in a strategic period is the sum of the operational
+changes, scaled to the strategic period.
 """
 function EMB.constraints_level_aux(m, n::CO2Storage, 𝒯, 𝒫, modeltype::EnergyModel)
     # Declaration of the required subsets

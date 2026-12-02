@@ -3,7 +3,7 @@
     EMB.variables_node(m, 𝒩::Vector{<:CO2Storage}, 𝒯, modeltype::EnergyModel)
 
 Create the optimization variable `:stor_level_Δ_sp` for every [`CO2Storage`](@ref) node.
-This variable accounts the increase in `stor_level` during a strategic period.
+This variable accounts for the increase in `stor_level` during a strategic period.
 
 This method is called from `EnergyModelsBase.jl`.
 """
@@ -21,8 +21,9 @@ end
 
 Set all constraints for a [`CO2Storage`](@ref) node.
 
-It differs from the function for a standard [`RefStorage`](@extref EnergyModelsBase.RefStorage)
-node through modifying the flow to the node and not calling the functions
+It differs from the function for a standard
+[`RefStorage`](@extref EnergyModelsBase.RefStorage) node through modifying the flow to the
+node and not calling the functions
 [`constraints_flow_in`](@extref EnergyModelsBase.constraints_flow_in) and
 [`constraints_flow_out`](@extref EnergyModelsBase.constraints_flow_out). The former is
 replaced with constraints directly within the function.
@@ -86,10 +87,11 @@ end
 """
     create_node(m, n::CCSRetroFit, 𝒯, 𝒫, modeltype::EnergyModel)
 
-Set all constraints for a `CCSRetroFit`.
+Set all constraints for a [`CCSRetroFit`](@ref).
 
-It differs from the function for a standard `NetworkNode` node through modifying the flow
-to the node for the CO₂ proxy resource. The function
+It differs from the function for a standard
+[`NetworkNode`](@extref EnergyModelsBase.NetworkNode) node through modifying the flow to the
+node for the CO₂ proxy resource. The function
 [`constraints_flow_in`](@extref EnergyModelsBase.constraints_flow_in) is hence not called.
 
 # Called constraint functions

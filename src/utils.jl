@@ -7,10 +7,11 @@
         modeltype::EnergyModel,
     )
 
-Adding methods for the function [`EnergyModelsBase.previous_level`](@extref) for a
-[`CO2Storage`](@ref) node. the additional methods are only relevant for the first operational
-period of a strategic period while the framework utilizes the functions from
-`EneryModelsBase` for all other periods.
+Adding methods for the function
+[`EnergyModelsBase.previous_level`](@extref EnergyModelsBase.previous_level) for a
+[`CO2Storage`](@ref) node. The additional methods are only relevant for the first
+operational period of a strategic period while the framework utilizes the functions from
+`EnergyModelsBase` for all other periods.
 
     prev_pers::PreviousPeriods{Nothing,Nothing,Nothing}
 

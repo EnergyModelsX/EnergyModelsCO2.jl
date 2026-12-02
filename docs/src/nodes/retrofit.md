@@ -1,9 +1,11 @@
 # [CO₂ capture retrofit](@id nodes-CCS_retrofit)
 
-A specific CO₂ source node is required as the default implementation of a [`RefSource`](@extref EnergyModelsBase.RefSource) does not allow for the CO₂ instance to be an output, as declared in the function [`constraints_flow_out`](@extref EnergyModelsBase man-con-flow).
-This is due to the implementation using [`CaptureData`](@extref EnergyModelsBase.CaptureData) in which the CO₂ oulet flow is calculated through the implementation of the capture rate.
-
-Hence, it is necessary to implement a CO₂ source node if one wants to model only a CO₂ source.
+CO₂ capture can be retrofitted to an existing technology through the combination of two nodes, [`RefNetworkNodeRetrofit`](@ref) and [`CCSRetroFit`](@ref).
+The first node represents the existing technology.
+It does not emit the CO₂ of its flue gas directly, but produces it as the proxy resource [`EnergyModelsCO2.co2_proxy`](@ref) that leaves the node as an output.
+The second node represents the capture unit.
+It takes up the proxy resource and captures a share of it, while the remainder is emitted.
+Hence, if no capacity of the capture unit is installed, all CO₂ of the existing technology is emitted.
 
 ## [Introduced type and its field](@id nodes-CCS_retrofit-fields)
 
@@ -19,7 +21,7 @@ CO₂ capture retrofit requires the implementation of two additional node types,
     If you want to include several retrofit options, it is of absolute importance that you:
 
     1. directly couple the [`RefNetworkNodeRetrofit`](@ref) and [`CCSRetroFit`](@ref) nodes through a [`Link`](@extref EnergyModelsBase.Link) and
-    2. do **not** include the CO₂ proxy resource (*[see below](@ref nodes-CCS_retrofit-fields-new)*) as a product in the `Availability` node.
+    2. do **not** include the CO₂ proxy resource (*[see below](@ref nodes-CCS_retrofit-fields-new)*) as a product in the [`Availability`](@extref EnergyModelsBase.Availability) node.
 
     It would be otherwise possible to use a single CO₂ capture unit for all process with the option for retrofit, neglecting potential peak capacity requirements and economies of scale.
 
@@ -33,9 +35,9 @@ The standard fields are given as:
   This is similar to the approach utilized in `EnergyModelsBase`.
 - **`cap::TimeProfile`**:\
   The installed capacity corresponds to the potential usage of the node.\
-  If the node should contain investments through the application of [`EnergyModelsInvestments`](https://energymodelsx.github.io/EnergyModelsInvestments.jl/), it is important to note that you can only use `FixedProfile` or `StrategicProfile` for the capacity, but not `RepresentativeProfile` or `OperationalProfile`.
+  If the node should contain investments through the application of [`EnergyModelsInvestments`](https://energymodelsx.github.io/EnergyModelsInvestments.jl/), it is important to note that you can only use [`FixedProfile`](@extref TimeStruct.FixedProfile) or [`StrategicProfile`](@extref TimeStruct.StrategicProfile) for the capacity, but not [`RepresentativeProfile`](@extref TimeStruct.RepresentativeProfile) or [`OperationalProfile`](@extref TimeStruct.OperationalProfile).
   In addition, all values have to be non-negative.
-  !!! info "Meaning in boths nodes"
+  !!! info "Meaning in both nodes"
       - [`RefNetworkNodeRetrofit`](@ref):\
         The capacity corresponds to the production capacity of a process.
       - [`CCSRetroFit`](@ref):\
@@ -48,7 +50,7 @@ The standard fields are given as:
   The fixed operating expenses are relative to the installed capacity (through the field `cap`) and the chosen duration of a strategic period as outlined on *[Utilize `TimeStruct`](@extref EnergyModelsBase how_to-utilize_TS)*.\
   It is important to note that you can only use `FixedProfile` or `StrategicProfile` for the fixed OPEX, but not `RepresentativeProfile` or `OperationalProfile`.
   In addition, all values have to be non-negative.
-  !!! info "Meaning in boths nodes"
+  !!! info "Meaning in both nodes"
       - [`RefNetworkNodeRetrofit`](@ref):\
         The variable OPEX is relative to the production of the main product.
       - [`CCSRetroFit`](@ref):\
@@ -56,14 +58,14 @@ The standard fields are given as:
 - **`input::Dict{<:Resource, <:Real}`** and **`output::Dict{<:Resource, <:Real}`**:\
   Both fields describe the `input` and `output` [`Resource`](@extref EnergyModelsBase.Resource)s with their corresponding conversion factors as dictionaries.\
   All values have to be non-negative.
-  !!! info "Meaning in boths nodes"
+  !!! info "Meaning in both nodes"
       - [`RefNetworkNodeRetrofit`](@ref):\
         No special meaning.
-        The CO₂ proxy resource is automatically included in the `output` dictionary through providing additional methods to `EMB.outputs`.
+        The CO₂ proxy resource is automatically included in the `output` dictionary through providing additional methods to [`EnergyModelsBase.outputs`](@ref).
       - [`CCSRetroFit`](@ref):\
-        The CO₂ proxy resource is automatically included in the `input` dictionary through providing additional methods to `EMB.inputs`.
-        Requires the incorporation of the  CO₂ resource in the `output` dictionary, although the exact value is not relevant.
-        It is furthermore possible to specify additional reenergy required for capturing CO₂ using a conversion factor (*e.g.*, MWh/t CO₂).
+        The CO₂ proxy resource is automatically included in the `input` dictionary through providing additional methods to [`EnergyModelsBase.inputs`](@ref).
+        Requires the incorporation of the CO₂ resource in the `output` dictionary, although the exact value is not relevant.
+        It is furthermore possible to specify additional energy required for capturing CO₂ using a conversion factor (*e.g.*, MWh/t CO₂).
 - **`data::Vector{ExtensionData}`**:\
   An entry for providing additional data to the model.
   The `data` vector must include [`CaptureData`](@extref EnergyModelsBase.CaptureData) for both [`RefNetworkNodeRetrofit`](@ref) and [`CCSRetroFit`](@ref).
@@ -71,7 +73,7 @@ The standard fields are given as:
   It can include additional investment data when [`EnergyModelsInvestments`](https://energymodelsx.github.io/EnergyModelsInvestments.jl/) is used.
   !!! info "Meaning of the capture rate in both nodes"
       - [`RefNetworkNodeRetrofit`](@ref):\
-        The capture rate corresponds to the fraction of the flue gas which is sent to the `CCSRetroFit` node.
+        The capture rate corresponds to the fraction of the flue gas which is sent to the [`CCSRetroFit`](@ref) node.
         Hence, if the value is below 1, only a fraction of the flue gas can be captured.
       - [`CCSRetroFit`](@ref):\
         The capture rate corresponds to
@@ -85,7 +87,7 @@ The standard fields are given as:
 Both introduced nodes have one additional field:
 
 - **`co2_proxy::Resource`**:\
-  The CO₂ proxy resource is introduced to simplify the analyses and seperate all streams corresponding to CO₂ from the CO₂ streams considered in CO₂ capture retrofit.
+  The CO₂ proxy resource is introduced to simplify the analyses and separate all streams corresponding to CO₂ from the CO₂ streams considered in CO₂ capture retrofit.
   It should be specified as [`ResourceCarrier`](@extref EnergyModelsBase.ResourceCarrier) with a CO₂ intensity of 0.
 
 ## [Mathematical description](@id nodes-CCS_retrofit-math)
@@ -99,13 +101,13 @@ with square brackets, while functions are represented as
 
 ``func\_example(index_1, index_2)``
 
-with parantheses.
+with parentheses.
 
 ### [Variables](@id nodes-CCS_retrofit-math-var)
 
 #### [Standard variables](@id nodes-CCS_retrofit-math-var-stand)
 
-Both introduced nodes utilize all standard variables from the `RefNetworkNode`, as described on the page *[Optimization variables](@extref EnergyModelsBase man-opt_var)*.
+Both introduced nodes utilize all standard variables from the [`RefNetworkNode`](@extref EnergyModelsBase.RefNetworkNode), as described on the page *[Optimization variables](@extref EnergyModelsBase man-opt_var)*.
 The variables include:
 
 - [``\texttt{opex\_var}``](@extref EnergyModelsBase man-opt_var-opex)
@@ -188,10 +190,10 @@ These standard constraints are:
 
 - `constraints_ext_data`:\
   This function is only called for specified data of the nodes, see above.
-  This function is extended with multiple methods for both `CCSRetroFit` and `RefNetworkNodeRetrofit`.
+  This function is extended with multiple methods for both [`CCSRetroFit`](@ref) and [`RefNetworkNodeRetrofit`](@ref).
   The individual methods are explained below.
 
-The outlet flow constraint for a [`RefNetworkNodeRetrofit`](@ref) node is requires introducing new methods for the function `constraints_flow_out` as the outlet flow of the CO₂ proxy is calculated in the function `constraints_ext_data` as outlined in *[Standard constraints](@ref nodes-CCS_retrofit-math-con-stand)*.
+The outlet flow constraint for a [`RefNetworkNodeRetrofit`](@ref) node requires introducing new methods for the function [`constraints_flow_out`](@ref EnergyModelsBase.constraints_flow_out) as the outlet flow of the CO₂ proxy is calculated in the function `constraints_ext_data` as outlined in *[Standard constraints](@ref nodes-CCS_retrofit-math-con-stand)*.
 This constraint is given by:
 
 ```math
@@ -200,7 +202,7 @@ outputs(n, p) \times \texttt{cap\_use}[n, t]
 \qquad \forall p \in outputs(n) \setminus \{co2\_proxy(n)\}
 ```
 
-The introduction of the CO₂ capture unit as retrofit option requires introducing new methods for the function `constraints_ext_data` for all [`CaptureData`](@extref EnergyModelsBase.CaptureData) as described on *[ExtensionData functions](@extref EnergyModelsBase man-data_fun-emissions)*.
+The introduction of the CO₂ capture unit as retrofit option requires introducing new methods for the function [`constraints_ext_data`](@ref EnergyModelsBase.constraints_ext_data) for all [`CaptureData`](@extref EnergyModelsBase.CaptureData) as described on *[ExtensionData functions](@extref EnergyModelsBase man-data_fun-emissions)*.
 In all methods, the process emissions of the other [`ResourceEmit`](@extref EnergyModelsBase.ResourceEmit)s, that is all emissions resources except for CO₂, are calculated as
 
 ```math
@@ -265,13 +267,13 @@ In all methods, the process emissions of the other [`ResourceEmit`](@extref Ener
     ```math
     \begin{aligned}
       \texttt{emissions\_node}&[n, t, \text{CO}_2] = \\ &
-        (1-co2\_capture(data)) \times  CO2\_tot[n, t] + \\ &
+        (1-co2\_capture(data)) \times  CO2\_tot[n, t]
     \end{aligned}
     ```
 
 These constraints are the same as it is the case for other nodes.
-The only difference is the calculation of the the outlet flow of the CO₂ proxy resource.
-It is for all `CaptureData` calculated as
+The only difference is the calculation of the outlet flow of the CO₂ proxy resource.
+It is for all [`CaptureData`](@extref EnergyModelsBase.CaptureData) calculated as
 
 ```math
   \texttt{flow\_out}[n, t, co2\_proxy(n)] = CO2\_tot[n, t] * co2\_capture(data)
@@ -280,9 +282,9 @@ It is for all `CaptureData` calculated as
 [`CCSRetroFit`](@ref) introduces methods for [`CaptureFlueGas`](@ref), [`CaptureProcessEmissions`](@extref EnergyModelsBase.CaptureProcessEmissions), [`CaptureEnergyEmissions`](@extref EnergyModelsBase.CaptureEnergyEmissions), and [`CaptureProcessEnergyEmissions`](@extref EnergyModelsBase.CaptureProcessEnergyEmissions).
 
 All types utilize similar functions although there is a variation in the individual calculations.
-The model introduces two auxiliaty expressiones, ``CO2\_tot_[n, t]`` and ``CO2\_captured[n, t]``.
-``CO2\_tot_[n, t]`` representes the total produced CO₂ (flue gas from the `RefNetworkNodeRetrofit` and potentially energy usage related emissions and/or process emissions) in the capture unit.
-Hence, its calculation differes depending on the `CaptureData`.
+The model introduces two auxiliary expressions, ``CO2\_tot_[n, t]`` and ``CO2\_captured[n, t]``.
+``CO2\_tot_[n, t]`` represents the total produced CO₂ (flue gas from the [`RefNetworkNodeRetrofit`](@ref) and potentially energy usage related emissions and/or process emissions) in the capture unit.
+Hence, its calculation differs depending on the [`CaptureData`](@extref EnergyModelsBase.CaptureData).
 ``CO2\_captured[n, t]`` is calculated as:
 
 ```math
@@ -370,7 +372,7 @@ while the CO₂ outlet flow is given as:
     ```
 
 !!! info "data::CaptureProcessEnergyEmissions"
-    The total produced CO₂ is calculated through an auxiliary expression as
+    The total produced CO₂ is calculated as
 
     ```math
     \begin{aligned}
@@ -380,12 +382,11 @@ while the CO₂ outlet flow is given as:
     \end{aligned}
     ```
 
-
-    This auxiliary variable is subsequently used to calculate the CO₂ emissions of the node as
+    In addition, we have to provide an upper limit on the outlet CO₂ flow to avoid achieving a higher capture rate than specified when the capture unit is dimensioned for a larger CO₂ proxy inlet flow rate:
 
     ```math
     \begin{aligned}
-      \texttt{flow\_out}&[n, t, \text{CO}_2] \leq  \\ &
+      \texttt{flow\_out}&[n, t, \text{CO}_2] \leq \\ &
         co2\_capture(data) \times \\ &
         (\texttt{flow\_in}[n, t, co2\_proxy(n)] + \\ &
         \texttt{cap\_use}[n, t] \times process\_emissions(data, \text{CO}_2, t) + \\ &

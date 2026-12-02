@@ -7,8 +7,6 @@
 >    ] add TimeStruct
 >    ] add EnergyModelsBase
 >    ```
->
->    This will fetch the packages from the CleanExport package registry.
 > 3. Install the package [`EnergyModelsCO2`](https://energymodelsx.github.io/EnergyModelsCO2.jl/)
 >
 >    ```julia

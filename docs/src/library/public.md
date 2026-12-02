@@ -31,7 +31,7 @@ NetworkCCSRetrofit
 
 ## [ExtensionData types](@id lib-pub-data)
 
-### [`CaptureData` for `CCSRetrofit`](@id lib-pub-data-em_data)
+### [`CaptureData` for `CCSRetroFit`](@id lib-pub-data-em_data)
 
 ```@docs
 CaptureFlueGas

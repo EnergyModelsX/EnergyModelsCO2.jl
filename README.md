@@ -7,7 +7,7 @@
 `EnergyModelsCO2` is a package extending `EnergyModelsBase` to model technologies from the CO₂ value chain.
 These technologies are
 
-1. `CO2Source :< Source`, a source node that allows for CO₂ as output,
+1. `CO2Source <: Source`, a source node that allows for CO₂ as output,
 2. `CO2Storage{T} <: Storage{T}`, a storage node in which the stored CO₂ is accumulating over the strategic periods,
 3. `RefNetworkNodeRetrofit <: NetworkNodeWithRetrofit`, a network node with the potential for retrofitting CO₂ capture, and
 4. `CCSRetroFit <: NetworkNode`, a network node that corresponds to a CO₂ capture unit.
@@ -22,7 +22,7 @@ The examples are minimum working examples highlighting how to build simple energ
 
 ## Cite
 
-If you find `EnergyModelsBase` useful in your work, we kindly request that you cite the following [publication](https://doi.org/10.21105/joss.06619):
+If you find `EnergyModelsCO2` useful in your work, we kindly request that you cite the following [publication](https://doi.org/10.21105/joss.06619):
 
 ```bibtex
 @article{hellemo2024energymodelsx,
@@ -55,4 +55,4 @@ For earlier work, see our [paper in Applied Energy](https://www.sciencedirect.co
 
 ## Project Funding
 
-The development of `EnergyModelsBase` was funded by the Norwegian Research Council in the project [Clean Export](https://www.sintef.no/en/projects/2020/cleanexport/), project number [308811](https://prosjektbanken.forskningsradet.no/project/FORISS/308811)
+The development of `EnergyModelsCO2` was funded by the Norwegian Research Council in the project [Clean Export](https://www.sintef.no/en/projects/2020/cleanexport/), project number [308811](https://prosjektbanken.forskningsradet.no/project/FORISS/308811)
