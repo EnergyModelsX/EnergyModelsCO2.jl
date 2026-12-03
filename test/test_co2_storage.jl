@@ -600,3 +600,60 @@ end
         @test objective_value(m) ≈ -(-170 * 2 - 170 * 3 + 441)
     end
 end
+
+# Test that a `CO2Storage` can be read from and written to input files
+@testset "Input processing" begin
+    @testset "Reading" begin
+        # Create the case data
+        case, modeltype = co2_stor_case()
+        case_data = EMInp.CaseData(get_time_struct(case), get_products(case), modeltype)
+        n_ref = get_nodes(case)[2]
+        fnames = fieldnames(CO2Storage)
+
+        # Test that the node is created with the given storage behavior
+        # - EMInp.create_single_node(node_type::Type{CO2Storage}, id, node_data::Dict, case_data::AbstractCaseData, storyline::AbstractStoryline, modeltype::EnergyModel)
+        node_data = Dict(
+            "type" => "CO2Storage",
+            "storage_behavior" => "AccumulatingStrategic",
+            "charge_parameters_type" => "StorCapOpex",
+            "charge_capacity" => 10,
+            "charge_OPEX_variable" => 2,
+            "charge_OPEX_fixed" => 1,
+            "level_parameters_type" => "StorCap",
+            "level_capacity" => 20000,
+            "resource_stored" => "CO₂",
+            "input" => Dict("CO₂" => 1, "Power" => 0.02),
+        )
+        args = ("storage", node_data, case_data, BaseStoryline(), modeltype)
+        n = EMInp.create_single_node(EMInp.NODE_MAP["CO2Storage"], args...)
+        @test typeof(n) == typeof(n_ref)
+        @test all(getproperty(n, field) == getproperty(n_ref, field) for field ∈ fnames)
+
+        # Test that the storage behavior is `AccumulatingStrategic` if it is not given
+        # - EMInp.create_single_node(node_type::Type{CO2Storage}, id, node_data::Dict, case_data::AbstractCaseData, storyline::AbstractStoryline, modeltype::EnergyModel)
+        delete!(node_data, "storage_behavior")
+        n = EMInp.create_single_node(EMInp.NODE_MAP["CO2Storage"], args...)
+        @test typeof(n) == typeof(n_ref)
+    end
+
+    @testset "Writing" begin
+        # Write the input files of the case and read them again
+        case, modeltype = co2_stor_case()
+        𝒯 = get_time_struct(case)
+        dir = mktempdir()
+        casename = "case_stor"
+        create_input_files(case, modeltype, dir; casename, profile_threshold = 3)
+        case_inp, _ = setup_case(dir, OperationalModel, 𝒯, BaseCase(casename))
+        n = only(filter(n -> isa(n, CO2Storage), get_nodes(case_inp)))
+        n_ref = get_nodes(case)[2]
+
+        # Test that the node is read with the storage behavior and the values of the case
+        @test typeof(n) == typeof(n_ref)
+        @test charge(n) == charge(n_ref)
+        @test level(n) == level(n_ref)
+        @test storage_resource(n) == storage_resource(n_ref)
+        @test issetequal(inputs(n), inputs(n_ref))
+        @test all(inputs(n, p) == inputs(n_ref, p) for p ∈ inputs(n_ref))
+        @test isempty(node_data(n))
+    end
+end

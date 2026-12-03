@@ -193,3 +193,49 @@ end
         @test objective_value(m) ≈ -(390 + 476)
     end
 end
+
+# Test that a `CO2Source` can be read from and written to input files
+@testset "Input processing" begin
+    @testset "Reading" begin
+        # Create the case data
+        case, modeltype = co2_src_case(; cap = FixedProfile(8))
+        case_data = EMInp.CaseData(get_time_struct(case), get_products(case), modeltype)
+
+        # Test that the node is created without a warning through the method for a `Source`
+        # - EMInp.create_single_node(node_type::Type{<:Source}, id, node_data::Dict, case_data::AbstractCaseData, storyline::AbstractStoryline, modeltype::EnergyModel)
+        # - EMInp._warn_type(::Type{CO2Source}, ::Type{RefSource}, ::Any)
+        node_data = Dict(
+            "type" => "CO2Source",
+            "capacity" => 8,
+            "OPEX_variable" => 2,
+            "OPEX_fixed" => 10,
+            "output" => Dict("CO₂" => 1, "Power" => 0.5),
+        )
+        args = ("CO₂ source", node_data, case_data, BaseStoryline(), modeltype)
+        n = @test_logs EMInp.create_single_node(EMInp.NODE_MAP["CO2Source"], args...)
+        n_ref = get_nodes(case)[1]
+        fnames = fieldnames(CO2Source)
+        @test typeof(n) == typeof(n_ref)
+        @test all(getproperty(n, field) == getproperty(n_ref, field) for field ∈ fnames)
+    end
+
+    @testset "Writing" begin
+        # Write the input files of the case and read them again
+        case, modeltype = co2_src_case()
+        𝒯 = get_time_struct(case)
+        dir = mktempdir()
+        casename = "case_src"
+        create_input_files(case, modeltype, dir; casename, profile_threshold = 3)
+        case_inp, _ = setup_case(dir, OperationalModel, 𝒯, BaseCase(casename))
+        n = only(filter(n -> isa(n, CO2Source), get_nodes(case_inp)))
+        n_ref = get_nodes(case)[1]
+
+        # Test that the node is read with the values of the case
+        @test all(capacity(n, t) == capacity(n_ref, t) for t ∈ 𝒯)
+        @test opex_var(n) == opex_var(n_ref)
+        @test opex_fixed(n) == opex_fixed(n_ref)
+        @test issetequal(outputs(n), outputs(n_ref))
+        @test all(outputs(n, p) == outputs(n_ref, p) for p ∈ outputs(n_ref))
+        @test isempty(node_data(n))
+    end
+end

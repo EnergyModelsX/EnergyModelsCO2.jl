@@ -1,5 +1,11 @@
 # Release Notes
 
+## Unversioned
+
+### `EnergyModelsInputs` extension
+
+* Added the extension `EMInpExt` for reading the nodes, `CaptureFlueGas`, and `AccumulatingStrategic` from input files of `EnergyModelsInputs` and writing them (requires `EnergyModelsInputs` v0.9), moved from `EnergyModelsInputs`.
+
 ## Version 0.9.1 (2026-12-02)
 
 ### Enhancement
