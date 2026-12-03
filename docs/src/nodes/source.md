@@ -51,6 +51,8 @@ The standard fields are given as:
 
 [`CO2Source`](@ref) nodes do not add additional fields compared to a [`RefSource`](@extref EnergyModelsBase.RefSource).
 
+The fields in input files are described in the Section *[`CO2Source`](@ref how_to-inp-co2_source)* of the page on input files.
+
 ## [Mathematical description](@id nodes-co2_source-math)
 
 In the following mathematical equations, we use the name for variables and functions used in the model.

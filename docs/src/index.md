@@ -64,6 +64,7 @@ Depth = 1
 Pages = [
     "how-to/contribute.md",
     "how-to/incorporate_retrofit.md",
+    "how-to/use_input_files.md",
 ]
 Depth = 1
 ```

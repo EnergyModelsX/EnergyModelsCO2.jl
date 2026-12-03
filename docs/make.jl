@@ -24,6 +24,7 @@ cp("NEWS.md", news)
 links = InterLinks(
     "TimeStruct" => "https://sintefore.github.io/TimeStruct.jl/stable/",
     "EnergyModelsBase" => "https://energymodelsx.github.io/EnergyModelsBase.jl/stable/",
+    "EnergyModelsInputs" => "https://energymodelsx.github.io/EnergyModelsInputs.jl/stable/",
 )
 
 makedocs(;
@@ -33,7 +34,7 @@ makedocs(;
     format = Documenter.HTML(;
         prettyurls = get(ENV, "CI", "false") == "true",
         edit_link = "main",
-        assets = String[],
+        assets = ["assets/custom.css"],
         ansicolor = true,
     ),
     pages = [
@@ -51,6 +52,7 @@ makedocs(;
         "How to" => Any[
             "Contribute to EnergyModelsCO2" => "how-to/contribute.md",
             "Incorporate CO₂ capture retrofit in other nodes"=> "how-to/incorporate_retrofit.md",
+            "Use input files" => "how-to/use_input_files.md",
         ],
         "Library" => Any[
             "Public" => "library/public.md",

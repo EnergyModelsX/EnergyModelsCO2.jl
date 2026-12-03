@@ -63,6 +63,8 @@ The standard fields are given as:
 
 [`CO2Storage`](@ref) nodes do not add additional fields compared to [`RefStorage`](@extref EnergyModelsBase.RefStorage) nodes.
 
+The fields in input files are described in the Section *[`CO2Storage`](@ref how_to-inp-co2_storage)* of the page on input files.
+
 ## [Mathematical description](@id nodes-co2_storage-math)
 
 In the following mathematical equations, we use the name for variables and functions used in the model.

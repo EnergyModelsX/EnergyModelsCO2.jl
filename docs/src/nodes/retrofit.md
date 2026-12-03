@@ -90,6 +90,8 @@ Both introduced nodes have one additional field:
   The CO₂ proxy resource is introduced to simplify the analyses and separate all streams corresponding to CO₂ from the CO₂ streams considered in CO₂ capture retrofit.
   It should be specified as [`ResourceCarrier`](@extref EnergyModelsBase.ResourceCarrier) with a CO₂ intensity of 0.
 
+The fields in input files are described in the Section *[CO₂ retrofit nodes](@ref how_to-inp-CCS_retrofit)* of the page on input files.
+
 ## [Mathematical description](@id nodes-CCS_retrofit-math)
 
 In the following mathematical equations, we use the name for variables and functions used in the model.
