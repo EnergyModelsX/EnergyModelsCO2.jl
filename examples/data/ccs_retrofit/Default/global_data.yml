@@ -1,0 +1,5 @@
+emission_limit:
+  CO2: 5e5
+emission_price:
+  CO2: 150
+discount_rate: 0.07

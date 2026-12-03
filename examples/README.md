@@ -18,4 +18,8 @@ include(joinpath(exdir, "co2_storage.jl"))
 
 # Include the following code into the Julia REPL to run the CO2 capture retrofit example
 include(joinpath(exdir, "ccs_retrofit.jl"))
+
+# Include the following code into the Julia REPL to run the CO2 capture retrofit example
+# with the case read from input files through EnergyModelsInputs
+include(joinpath(exdir, "ccs_retrofit_input.jl"))
 ```
