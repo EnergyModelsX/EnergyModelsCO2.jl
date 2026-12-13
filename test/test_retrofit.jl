@@ -940,3 +940,135 @@ end
         for t ∈ 𝒯)
     end
 end
+
+# Test that the retrofit nodes and `CaptureFlueGas` can be read from and written to input
+# files
+@testset "Input processing" begin
+    @testset "Reading" begin
+        # Create the case data
+        case, modeltype = retrofit_case()
+        𝒯 = get_time_struct(case)
+        case_data = EMInp.CaseData(𝒯, get_products(case), modeltype)
+
+        # Test that the retrofit node is created with its capture data
+        # - EMInp.create_single_node(node_type::Union{Type{RefNetworkNodeRetrofit},Type{CCSRetroFit}}, id, node_data::Dict, case_data::AbstractCaseData, storyline::AbstractStoryline, modeltype::EnergyModel)
+        node_data = Dict(
+            "type" => "RefNetworkNodeRetrofit",
+            "capacity" => 10,
+            "OPEX_variable" => 5.5,
+            "OPEX_fixed" => 0,
+            "input" => Dict("NG" => 2),
+            "output" => Dict("Power" => 1, "Heat" => 0.5),
+            "resource_co2_proxy" => "CO₂ proxy",
+            "additional_data" => ["EmissionsData"],
+            "emissions_type" => "CaptureEnergyEmissions",
+            "emissions_process" => Dict("CH₄" => 0.05),
+            "emissions_CO2_capture" => 0.9,
+        )
+        args = ("process", node_data, case_data, BaseStoryline(), modeltype)
+        n = EMInp.create_single_node(EMInp.NODE_MAP["RefNetworkNodeRetrofit"], args...)
+        n_ref = get_nodes(case)[2]
+        fnames = fieldnames(RefNetworkNodeRetrofit)
+        data = only(EMB.node_data(n))
+        data_ref = only(EMB.node_data(n_ref))
+        @test typeof(n) == typeof(n_ref)
+        @test all(
+            getproperty(n, field) == getproperty(n_ref, field)
+        for field ∈ fnames if field ≠ :data)
+        @test isa(data, CaptureEnergyEmissions)
+        @test co2_capture(data) == co2_capture(data_ref)
+        @test all(
+            process_emissions(data, ch4, t) == process_emissions(data_ref, ch4, t)
+        for t ∈ 𝒯)
+
+        # Test that the capture unit is created with its capture data
+        # - EMInp.create_single_node(node_type::Union{Type{RefNetworkNodeRetrofit},Type{CCSRetroFit}}, id, node_data::Dict, case_data::AbstractCaseData, storyline::AbstractStoryline, modeltype::EnergyModel)
+        # - EMInp.create_emission_data(data_type::Type{CaptureFlueGas}, element_type, node_data::Dict, case_data::AbstractCaseData, modeltype::EnergyModel)
+        node_data = Dict(
+            "type" => "CCSRetroFit",
+            "capacity" => 3,
+            "OPEX_variable" => 0.5,
+            "OPEX_fixed" => 1,
+            "input" => Dict("NG" => 0.05),
+            "output" => Dict("CO₂" => 0),
+            "resource_co2_proxy" => "CO₂ proxy",
+            "additional_data" => ["EmissionsData"],
+            "emissions_type" => "CaptureFlueGas",
+            "emissions_process" => Dict("CH₄" => 0.02),
+            "emissions_CO2_capture" => 0.9,
+        )
+        args = ("ccs", node_data, case_data, BaseStoryline(), modeltype)
+        n = EMInp.create_single_node(EMInp.NODE_MAP["CCSRetroFit"], args...)
+        n_ref = get_nodes(case)[3]
+        fnames = fieldnames(CCSRetroFit)
+        data = only(EMB.node_data(n))
+        data_ref = only(EMB.node_data(n_ref))
+        @test typeof(n) == typeof(n_ref)
+        @test all(
+            getproperty(n, field) == getproperty(n_ref, field)
+        for field ∈ fnames if field ≠ :data)
+        @test isa(data, CaptureFlueGas{TimeProfile})
+        @test co2_capture(data) == co2_capture(data_ref)
+        @test all(
+            process_emissions(data, ch4, t) == process_emissions(data_ref, ch4, t)
+        for t ∈ 𝒯)
+
+        # Test that `CaptureFlueGas` is created without process emissions if they are not
+        # given
+        # - EMInp.create_emission_data(data_type::Type{CaptureFlueGas}, element_type, node_data::Dict, case_data::AbstractCaseData, modeltype::EnergyModel)
+        delete!(node_data, "emissions_process")
+        n = EMInp.create_single_node(EMInp.NODE_MAP["CCSRetroFit"], args...)
+        data = only(EMB.node_data(n))
+        @test isa(data, CaptureFlueGas{Float64})
+        @test isempty(process_emissions(data))
+        @test co2_capture(data) == 0.9
+
+        # Test that an integer capture rate is read as `CaptureFlueGas`
+        # - EMInp.create_emission_data(data_type::Type{CaptureFlueGas}, element_type, node_data::Dict, case_data::AbstractCaseData, modeltype::EnergyModel)
+        node_data = Dict{String,Any}("emissions_CO2_capture" => 1)
+        data = EMInp.create_emission_data(
+            CaptureFlueGas, CCSRetroFit, node_data, case_data, modeltype,
+        )
+        @test isa(data, CaptureFlueGas)
+        @test co2_capture(data) == 1.0
+        node_data["emissions_process"] = Dict("CH₄" => 0.02)
+        data = EMInp.create_emission_data(
+            CaptureFlueGas, CCSRetroFit, node_data, case_data, modeltype,
+        )
+        @test isa(data, CaptureFlueGas)
+        @test co2_capture(data) == 1.0
+    end
+
+    @testset "Writing" begin
+        # Write the input files of the case and read them again
+        case, modeltype = retrofit_case()
+        𝒯 = get_time_struct(case)
+        dir = mktempdir()
+        casename = "case_retro"
+        create_input_files(case, modeltype, dir; casename, profile_threshold = 3)
+        case_inp, _ = setup_case(dir, OperationalModel, 𝒯, BaseCase(casename))
+
+        # Test that the retrofit node and the capture unit are read with the CO₂ proxy and
+        # the values of the case
+        # - EMInp.add_additional_fields!(map::OrderedDict{String,Any}, ::Union{CCSRetroFit,NetworkNodeWithRetrofit})
+        @testset "$(nameof(typeof(n_ref)))" for n_ref ∈ get_nodes(case)[2:3]
+            n = only(filter(n -> n.id == n_ref.id, get_nodes(case_inp)))
+            data = only(node_data(n))
+            data_ref = only(node_data(n_ref))
+            @test typeof(n) == typeof(n_ref)
+            @test capacity(n) == capacity(n_ref)
+            @test opex_var(n) == opex_var(n_ref)
+            @test opex_fixed(n) == opex_fixed(n_ref)
+            @test issetequal(inputs(n), inputs(n_ref))
+            @test all(inputs(n, p) == inputs(n_ref, p) for p ∈ inputs(n_ref))
+            @test issetequal(outputs(n), outputs(n_ref))
+            @test all(outputs(n, p) == outputs(n_ref, p) for p ∈ outputs(n_ref))
+            @test EMC.co2_proxy(n) == EMC.co2_proxy(n_ref)
+            @test nameof(typeof(data)) == nameof(typeof(data_ref))
+            @test co2_capture(data) == co2_capture(data_ref)
+            @test all(
+                process_emissions(data, ch4, t) == process_emissions(data_ref, ch4, t)
+            for t ∈ 𝒯)
+        end
+    end
+end

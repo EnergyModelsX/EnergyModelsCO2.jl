@@ -16,6 +16,9 @@ julia> exdir = joinpath(pkgdir(EnergyModelsCO2), "examples")
 julia> include(joinpath(exdir, "ccs_retrofit.jl"))
 # Include the code into the Julia REPL to run the first example of the CO₂ Storage node
 julia> include(joinpath(exdir, "co2_storage.jl"))
+# Include the code into the Julia REPL to run the example of CCS retrofit with the case read
+# from input files through EnergyModelsInputs
+julia> include(joinpath(exdir, "ccs_retrofit_input.jl"))
 ```
 
 ## The code was downloaded with `git clone`
@@ -25,4 +28,5 @@ The examples can then be run from the terminal with
 ```shell script
 /path/to/EnergyModelsCO2.jl/examples $ julia ccs_retrofit.jl
 /path/to/EnergyModelsCO2.jl/examples $ julia co2_storage.jl
+/path/to/EnergyModelsCO2.jl/examples $ julia ccs_retrofit_input.jl
 ```

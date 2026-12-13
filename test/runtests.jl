@@ -1,5 +1,6 @@
 using EnergyModelsCO2
 using EnergyModelsBase
+using EnergyModelsInputs
 using EnergyModelsInvestments
 using HiGHS
 using JuMP
@@ -9,6 +10,7 @@ using TimeStruct
 const EMB = EnergyModelsBase
 const EMC = EnergyModelsCO2
 const EMI = EnergyModelsInvestments
+const EMInp = EnergyModelsInputs
 
 include("utils.jl")
 

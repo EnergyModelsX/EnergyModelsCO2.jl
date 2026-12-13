@@ -1,0 +1,75 @@
+techs:
+  ng_source:
+    type: RefSource
+    capacity: 1000
+    OPEX_variable: 5.5
+    OPEX_fixed: 0
+    output:
+      NG: 1
+  ccgt:
+    type: RefNetworkNodeRetrofit
+    capacity: 500
+    OPEX_variable: 5.5
+    OPEX_fixed: 0
+    input:
+      NG: 1.66
+    output:
+      power: 1
+    resource_co2_proxy: CO2_proxy
+    additional_data: [EmissionsData]
+    emissions_type: CaptureEnergyEmissions
+    emissions_CO2_capture: 1.0
+  ccs_unit:
+    type: CCSRetroFit
+    capacity: 200
+    OPEX_variable: 0
+    OPEX_fixed: 0
+    input:
+      NG: 1
+      CO2_proxy: 0
+    output:
+      CO2: 0
+    resource_co2_proxy: CO2_proxy
+    additional_data: [EmissionsData]
+    emissions_type: CaptureEnergyEmissions
+    emissions_CO2_capture: 0.9
+  co2_storage:
+    type: CO2Storage
+    charge_parameters_type: StorCapOpex
+    level_parameters_type: StorCap
+    charge_capacity: 200
+    charge_OPEX_variable: 9.1
+    charge_OPEX_fixed: 0
+    level_capacity: 1e8
+    resource_stored: CO2
+    input:
+      CO2: 1
+  electricity_demand:
+    type: RefSink
+    capacity: 500
+    penalty_surplus: 0
+    penalty_deficit: 250
+    input:
+      power: 1
+
+links:
+  ng_source-ccgt:
+    <<: *default_direct
+    from: ng_source
+    to: ccgt
+  ng_source-ccs_unit:
+    <<: *default_direct
+    from: ng_source
+    to: ccs_unit
+  ccgt-ccs_unit:
+    <<: *default_direct
+    from: ccgt
+    to: ccs_unit
+  ccgt-electricity_demand:
+    <<: *default_direct
+    from: ccgt
+    to: electricity_demand
+  ccs_unit-co2_storage:
+    <<: *default_direct
+    from: ccs_unit
+    to: co2_storage
